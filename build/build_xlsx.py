@@ -161,7 +161,7 @@ def page_setup(ws, cols, landscape=True, repeat='1:1'):
     ws.print_options.horizontalCentered = False
     if repeat:
         ws.print_title_rows = repeat
-    ws.oddFooter.center.text = "WKT-PARAM-2026-01 v1.3　&P / &N"
+    ws.oddFooter.center.text = "WKT-PARAM-2026-01 v1.4　&P / &N"
     ws.oddFooter.center.size = 8
     ws.oddFooter.center.font = F_JP
     ws.oddHeader.left.text = "Windows OS 端末キッティング方式　パラメータシート"
@@ -198,10 +198,10 @@ ws.row_dimensions[4].height = 26
 
 r = 6
 for k, v in [
-    ('文書番号', 'WKT-PARAM-2026-01（v1.3）'),
+    ('文書番号', 'WKT-PARAM-2026-01（v1.4）'),
     ('文書種別', 'パラメータシート（第II編）'),
     ('作成日', '2026-09-19'),
-    ('版数', 'v1.3'),
+    ('版数', 'v1.4'),
     ('作成者', '導入推進担当'),
     ('収録件数', '18 区分・477 パラメータ'),
     ('関連文書', '第I編 技術仕様書（WKT-SPEC-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）'),
@@ -271,6 +271,9 @@ for ver, note in [
                         'あわせて S-17 を再取得し、SYS-019〜021 の記述を原文で確認（要約応答の制約を解消）。'),
     ('v1.3／2026-09-29', 'ADK-006 の値を「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新。'
                         '出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。'),
+    ('v1.4／2026-09-29', 'WDS-012 を出典の記載に合わせて書き直した。S-25 は PowerShell 2.0 を「開発終了'
+                        '（PowerShell 5.0 以降への移行を推奨）」として挙げており、同梱終了の時期や更新プログラム番号の記載は無い。'
+                        '削除が明記されているのは S-50 の Windows 11 25H2 のみ。'),
 ]:
     r += 1
     ws.cell(row=r, column=2, value=ver).font = Font(name=F_JP, size=10)

@@ -20,9 +20,9 @@
   <p class="kicker">DOCUMENT II / PARAMETER SHEET</p>
   <h1>Windows OS 端末（パソコン）<br>キッティング方式 パラメータシート</h1>
   <table>
-    <tr><th>文書番号</th><td>WKT-PARAM-2026-01（v1.3）</td></tr>
-    <tr><th>作成日</th><td>2026-09-19（v1.3 改訂 2026-09-29）</td></tr>
-    <tr><th>改訂</th><td>v1.1（2026-09-29）：<strong>ADK-025 を追加</strong>。出典 S-06 が 2026-09-22 に更新され、ADK 10.1.26100.9457（2026-09）が公開されていたため（この 1 件のみ参照日 2026-09-29）。<br>v1.2（2026-09-29）：<strong>SCC-005 の対象 Configuration Manager 版を 2509／2603／2609 に更新</strong>。出典 S-23 が 2026-09-22 に更新され、サポート表の列が 2503／2509／2603 から変わったため（ADK 各版の可否そのものは変更なし）。あわせて S-17 の再取得で SYS-019〜021 の記述を原文で確認した。<br>v1.3（2026-09-29）：<strong>ADK-006 の値を「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新</strong>。出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。</td></tr>
+    <tr><th>文書番号</th><td>WKT-PARAM-2026-01（v1.4）</td></tr>
+    <tr><th>作成日</th><td>2026-09-19（v1.4 改訂 2026-09-29）</td></tr>
+    <tr><th>改訂</th><td>v1.1（2026-09-29）：<strong>ADK-025 を追加</strong>。出典 S-06 が 2026-09-22 に更新され、ADK 10.1.26100.9457（2026-09）が公開されていたため（この 1 件のみ参照日 2026-09-29）。<br>v1.2（2026-09-29）：<strong>SCC-005 の対象 Configuration Manager 版を 2509／2603／2609 に更新</strong>。出典 S-23 が 2026-09-22 に更新され、サポート表の列が 2503／2509／2603 から変わったため（ADK 各版の可否そのものは変更なし）。あわせて S-17 の再取得で SYS-019〜021 の記述を原文で確認した。<br>v1.3（2026-09-29）：<strong>ADK-006 の値を「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新</strong>。出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。<br>v1.4（2026-09-29）：<strong>WDS-012 を出典の記載に合わせて書き直した</strong>。S-25 は PowerShell 2.0 を「開発終了（PowerShell 5.0 以降への移行を推奨）」として挙げており、同梱終了の時期や更新プログラム番号（KB5065426）の記載は無い。削除が明記されているのは S-50 の Windows 11 25H2 のみ。</td></tr>
     <tr><th>収録件数</th><td>18 区分・477 パラメータ</td></tr>
     <tr><th>列の意味</th><td>ID／パラメータ／既定値／設定可能範囲・上限／単位／適用スコープ／出典（別冊の出典 ID）</td></tr>
     <tr><th>凡例</th><td><span class="tag dt">変更不可</span> 設定変更できない値　<span class="tag dt">未確認</span> 公式ドキュメントで原文を確認できていない値　<span class="tag na">非サポート</span> サポートされない構成　「—」該当なし・既定値なし</td></tr>
@@ -321,7 +321,7 @@
 <tr><td class="id">WDS-009</td><td>WSUS の開発状況（Windows Server 2025）</td><td>—</td><td><strong>活発な開発は終了</strong>。既存の機能とコンテンツは引き続き利用可能</td><td>—</td><td>製品</td><td class="src">S-25</td></tr>
 <tr><td class="id">WDS-010</td><td>WMIC の状態（Windows Server 2025）</td><td>—</td><td>Feature on Demand として提供（<code>DISM /Add-Capability</code>）。<strong>将来削除される</strong></td><td>—</td><td>製品</td><td class="src">S-25</td></tr>
 <tr><td class="id">WDS-011</td><td>VBScript の状態</td><td>—</td><td>FOD として提供、Windows Server 2025 にはプリインストール。<strong>将来削除される</strong></td><td>—</td><td>製品</td><td class="src">S-25</td></tr>
-<tr><td class="id">WDS-012</td><td>PowerShell 2.0 の状態</td><td>—</td><td>Windows Server 2025 は 2025 年 9 月更新（KB5065426）以降で同梱を終了。<strong>Windows 11 25H2 では削除済み</strong></td><td>—</td><td>製品</td><td class="src">S-25／S-50</td></tr>
+<tr><td class="id">WDS-012</td><td>PowerShell 2.0 の状態</td><td>—</td><td><strong>Windows 11 25H2 では削除済み</strong>（同梱されない）。Windows Server では開発終了（非推奨）で、Windows PowerShell 5.0 以降への移行が推奨される</td><td>—</td><td>製品</td><td class="src">S-25／S-50</td></tr>
 
 <tr class="grp"><td colspan="7">APT｜Windows Autopilot（従来型）（75 件）</td></tr>
 <tr><td class="id">APT-001</td><td>対応 Windows 11 エディション</td><td>—</td><td>Pro／Pro Education／Pro for Workstations／Enterprise／Education／Enterprise LTSC／IoT Enterprise（Teams Rooms デバイスとして使う場合のみ）</td><td>—</td><td>端末</td><td class="src">S-26</td></tr>
