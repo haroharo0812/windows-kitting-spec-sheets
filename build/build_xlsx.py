@@ -76,7 +76,7 @@ def grab(path, want='tbl'):
     return p.tables
 
 
-# ---- パラメータ 476 行 ----
+# ---- パラメータ 477 行 ----
 ptables = grab(SRC_PARAM, 'tbl')
 prows = max(ptables, key=lambda t: len(t['rows']))['rows']
 GROUP_RE = re.compile(r'^([A-Z]{3})｜(.+?)（(\d+) 件）$')
@@ -161,7 +161,7 @@ def page_setup(ws, cols, landscape=True, repeat='1:1'):
     ws.print_options.horizontalCentered = False
     if repeat:
         ws.print_title_rows = repeat
-    ws.oddFooter.center.text = "WKT-PARAM-2026-01 v1.0　&P / &N"
+    ws.oddFooter.center.text = "WKT-PARAM-2026-01 v1.3　&P / &N"
     ws.oddFooter.center.size = 8
     ws.oddFooter.center.font = F_JP
     ws.oddHeader.left.text = "Windows OS 端末キッティング方式　パラメータシート"
@@ -198,12 +198,12 @@ ws.row_dimensions[4].height = 26
 
 r = 6
 for k, v in [
-    ('文書番号', 'WKT-PARAM-2026-01（v1.0）'),
+    ('文書番号', 'WKT-PARAM-2026-01（v1.3）'),
     ('文書種別', 'パラメータシート（第II編）'),
     ('作成日', '2026-09-19'),
-    ('版数', 'v1.0'),
+    ('版数', 'v1.3'),
     ('作成者', '導入推進担当'),
-    ('収録件数', '18 区分・476 パラメータ'),
+    ('収録件数', '18 区分・477 パラメータ'),
     ('関連文書', '第I編 技術仕様書（WKT-SPEC-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）'),
     ('出典方針', 'Microsoft 公式ドキュメント（Microsoft Learn）51 件のみ。参照日はすべて 2026-09-19。'),
     ('取扱区分', '社外秘'),
@@ -216,7 +216,7 @@ ws.cell(row=r, column=2, value='シート構成').font = Font(name=F_JP, size=11
 r += 1
 sheets = [
     ('00_表紙', '本シート。文書情報・シート構成・凡例・改訂履歴。'),
-    ('01_パラメータ一覧', '全 476 パラメータ。区分・ID・既定値・設定可能範囲・単位・適用スコープ・出典の 12 列。オートフィルター／ウィンドウ枠固定つき。'),
+    ('01_パラメータ一覧', '全 477 パラメータ。区分・ID・既定値・設定可能範囲・単位・適用スコープ・出典の 12 列。オートフィルター／ウィンドウ枠固定つき。'),
     ('02_区分別サマリ', '18 区分の件数（COUNTIF で自動集計）と主な収録内容。'),
     ('03_要確認一覧', '「未確認」「非サポート」「変更不可」を含むパラメータの抽出。設計レビューの確認対象。'),
     ('04_出典一覧', '出典 51 件の書誌情報と URL。パラメータの出典 ID から追跡する。'),
@@ -262,15 +262,25 @@ ws.cell(row=hr, column=2).border = BORDER
 ws.cell(row=hr, column=3, value='改訂内容').font = Font(name=F_JP, size=9, bold=True, color='FFFFFF')
 ws.cell(row=hr, column=3).fill = PatternFill('solid', fgColor=C_HEAD)
 ws.cell(row=hr, column=3).border = BORDER
+for ver, note in [
+    ('v1.0／2026-09-19', '初版作成。Microsoft 公式ドキュメント 51 件に基づき 18 区分・476 パラメータを収録。'),
+    ('v1.1／2026-09-29', 'ADK-025（ADK 10.1.26100.9457（2026-09）のサポート OS）を追加し 477 パラメータへ。'
+                        '出典 S-06 が 2026-09-22 に更新され新版が公開されていたため（この 1 件のみ参照日 2026-09-29）。'),
+    ('v1.2／2026-09-29', 'SCC-005 の対象 Configuration Manager 版を 2509／2603／2609 に更新。'
+                        '出典 S-23 が 2026-09-22 に更新されサポート表の列が変わったため（ADK 各版の可否は変更なし）。'
+                        'あわせて S-17 を再取得し、SYS-019〜021 の記述を原文で確認（要約応答の制約を解消）。'),
+    ('v1.3／2026-09-29', 'ADK-006 の値を「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新。'
+                        '出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。'),
+]:
+    r += 1
+    ws.cell(row=r, column=2, value=ver).font = Font(name=F_JP, size=10)
+    ws.cell(row=r, column=2).border = BORDER
+    c = ws.cell(row=r, column=3, value=note)
+    c.font = Font(name=F_JP, size=10)
+    c.alignment = Alignment(wrap_text=True, vertical='center')
+    c.border = BORDER
 r += 1
-ws.cell(row=r, column=2, value='v1.0／2026-09-19').font = Font(name=F_JP, size=10)
-ws.cell(row=r, column=2).border = BORDER
-c = ws.cell(row=r, column=3, value='初版作成。Microsoft 公式ドキュメント 51 件に基づき 18 区分・476 パラメータを収録。')
-c.font = Font(name=F_JP, size=10)
-c.alignment = Alignment(wrap_text=True, vertical='center')
-c.border = BORDER
-r += 1
-for _ in range(2):
+for _ in range(1):
     ws.cell(row=r, column=2, value='').border = BORDER
     ws.cell(row=r, column=3, value='').border = BORDER
     r += 1

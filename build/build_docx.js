@@ -35,8 +35,8 @@ const USABLE = PAGE_W - MARGIN.left - MARGIN.right; // 本文有効幅
 
 const DOC_NO = 'WKT-SPEC-2026-01';
 const DOC_TITLE = 'Windows OS 端末（パソコン）キッティング方式 技術仕様書';
-const REV = 'v1.0';
-const DATE = '2026-09-19';
+const REV = 'v1.2';
+const DATE = '2026-09-19（2026-09-29 改訂）';
 
 // ---------- ラン生成 ----------
 function runs(list, opt = {}) {
@@ -324,12 +324,16 @@ function history() {
     margins: { top: 60, bottom: 60, left: 80, right: 80 },
     children: [new Paragraph({ alignment: AlignmentType.CENTER, children: plain(t, { bold: true, size: 18, color: 'FFFFFF' }) })],
   }));
-  const row = ['v1.0', '2026-09-19', '初版作成。Microsoft 公式ドキュメント 51 件に基づき全 25 章を作成。', '導入推進担当']
-    .map((t, i) => new TableCell({
-      width: { size: w[i], type: WidthType.DXA },
-      margins: { top: 60, bottom: 60, left: 80, right: 80 },
-      children: [new Paragraph({ children: plain(t, { size: 18 }) })],
-    }));
+  const REVISIONS = [
+    ['v1.0', '2026-09-19', '初版作成。Microsoft 公式ドキュメント 51 件に基づき全 25 章を作成。', '導入推進担当'],
+    ['v1.1', '2026-09-29', '第13章の ADK サポート表と第25章の年表で、対象 Configuration Manager 版を 2503／2509／2603 から 2509／2603／2609 へ更新（出典 S-23 の 2026-09-22 更新版を反映）。', '導入推進担当'],
+    ['v1.2', '2026-09-29', '第6章と第25章の年表で、CVE-2026-25166 対応の ADK 必須パッチを「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新（出典 S-06 の 2026-09-22 更新版を反映）。', '導入推進担当'],
+  ];
+  const cells = (r) => r.map((t, i) => new TableCell({
+    width: { size: w[i], type: WidthType.DXA },
+    margins: { top: 60, bottom: 60, left: 80, right: 80 },
+    children: [new Paragraph({ children: plain(t, { size: 18 }) })],
+  }));
   const empty = () => new TableRow({
     children: w.map((x) => new TableCell({
       width: { size: x, type: WidthType.DXA },
@@ -348,7 +352,8 @@ function history() {
       width: { size: USABLE, type: WidthType.DXA },
       layout: TableLayoutType.FIXED,
       borders: { top: b, bottom: b, left: b, right: b, insideHorizontal: b, insideVertical: b },
-      rows: [new TableRow({ tableHeader: true, children: head }), new TableRow({ children: row }), empty(), empty()],
+      rows: [new TableRow({ tableHeader: true, children: head }),
+        ...REVISIONS.map((r) => new TableRow({ children: cells(r) })), empty()],
     }),
   ];
 }

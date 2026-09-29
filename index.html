@@ -21,9 +21,9 @@
   <h1>Windows OS 端末（パソコン）<br>キッティング方式 技術仕様書・パラメータシート 一式</h1>
   <table>
     <tr><th>文書体系</th><td>第I編 技術仕様書（WKT-SPEC-2026-01）／第II編 パラメータシート（WKT-PARAM-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）</td></tr>
-    <tr><th>版・作成日</th><td>v1.0／2026-09-19</td></tr>
+    <tr><th>版・作成日</th><td>v1.3／2026-09-19（2026-09-29 改訂：第I編 v1.2／第II編 v1.3／別冊 v1.3）</td></tr>
     <tr><th>調査対象</th><td>Windows 11（22H2〜25H2、Enterprise LTSC 2024 を含む）および Windows 10（22H2・サポート終了後の扱い）の企業向けキッティング方式の全体。イメージ方式（WIM／FFU）、無人インストール（応答ファイル）、プロビジョニングパッケージ、MDT（提供終了）、Configuration Manager OSD、WDS／PXE、Windows Autopilot（5 シナリオ）、Autopilot device preparation、デバイス関連付け、登録ステータスページ、参加方式、アプリ・ドライバー配布、セキュリティ初期設定、データ移行、更新の組み込みとライフサイクル</td></tr>
-    <tr><th>出典</th><td>Microsoft 公式ドキュメント 51 件（すべて Microsoft Learn／参照日 2026-09-19）</td></tr>
+    <tr><th>出典</th><td>Microsoft 公式ドキュメント 51 件（すべて Microsoft Learn／参照日 2026-09-19。S-06・S-17・S-23 のみ 2026-09-29 に再取得）</td></tr>
   </table>
 </div>
 
@@ -36,12 +36,12 @@
   </div>
   <div class="card">
     <h3>第II編　パラメータシート</h3>
-    <p>18 区分・476 パラメータ。「ID／パラメータ／既定値／設定可能範囲・上限／単位／適用スコープ／出典」の 7 列で一覧化。キーワード検索と区分フィルタを内蔵。</p>
+    <p>18 区分・477 パラメータ。「ID／パラメータ／既定値／設定可能範囲・上限／単位／適用スコープ／出典」の 7 列で一覧化。キーワード検索と区分フィルタを内蔵。</p>
     <a href="02_parameter_sheet.html">→ 02_parameter_sheet.html を開く</a>
   </div>
   <div class="card">
     <h3>別冊　出典一覧表</h3>
-    <p>全 51 出典の書誌情報（原題／文書更新日／取得方法／URL／主な参照箇所）。採用方針、要約応答で取得した 1 件の明示、リダイレクト URL の扱い、更新時の確認手順、扱わなかった領域を収録。</p>
+    <p>全 51 出典の書誌情報（原題／文書更新日／取得方法／URL／主な参照箇所）。採用方針、再取得した 3 件（S-06・S-17・S-23）の扱い、リダイレクト URL の扱い、更新時の確認手順、扱わなかった領域を収録。</p>
     <a href="03_source_list.html">→ 03_source_list.html を開く</a>
   </div>
 </div>
@@ -72,7 +72,7 @@
 <tbody>
 <tr><td class="id">HWR</td><td>ハードウェア・ファームウェア要件</td><td class="num">22</td><td>Windows 11 最小要件、TPM 2.0、UEFI／セキュアブート、VM 要件、Legacy／CSM の禁止</td></tr>
 <tr><td class="id">DSK</td><td>ディスク・パーティション構成</td><td class="num">20</td><td>ESP 200／300 MB、MSR 16 MB、Windows 20 GB＋空き 16 GB、回復パーティションの算定式と 990 MB</td></tr>
-<tr><td class="id">ADK</td><td>Windows ADK・WinPE</td><td class="num">24</td><td>ADK 各版のサポート OS、必須パッチ、WinPE 240 時間・512 MB、Windows 11 展開時の必須 OC</td></tr>
+<tr><td class="id">ADK</td><td>Windows ADK・WinPE</td><td class="num">25</td><td>ADK 各版のサポート OS、必須パッチ、WinPE 240 時間・512 MB、Windows 11 展開時の必須 OC</td></tr>
 <tr><td class="id">IMG</td><td>イメージ形式・DISM</td><td class="num">30</td><td>WIM／ESD／SWM／FFU／VHDX、圧縮オプション、FFU の 6 つの制約、ポータブル FFU の要件</td></tr>
 <tr><td class="id">SYS</td><td>Sysprep・参照イメージ作成</td><td class="num">22</td><td>1,001 回、Store アプリ更新後の失敗、ログ出力先、言語→更新→アプリの順序</td></tr>
 <tr><td class="id">UAF</td><td>応答ファイル・構成パス</td><td class="num">22</td><td>7 つの構成パス、暗黙の検索順序 8 段、機微データの残存と削除、注釈の影響</td></tr>
@@ -124,7 +124,7 @@
 <tr><td>2025-10-10 以降<br>の最初のリリース</td><td>ConfigMgr の MDT 統合サポート終了</td></tr>
 <tr><td>2026-01-06</td><td><strong>MDT の即時提供終了が公表</strong></td></tr>
 <tr><td>2026-01</td><td>ESP の「Windows 品質更新をインストールする」の OS 側強制（プロビジョニング時間 20〜40 分増）</td></tr>
-<tr><td>2026 年中</td><td>ADK の CVE-2026-25166 対応パッチ（KB5079391／KB5079489 以降）の適用</td></tr>
+<tr><td>2026 年中</td><td>ADK の CVE-2026-25166 対応パッチ（KB5079489 以降）の適用</td></tr>
 <tr><td>2026-07</td><td>Enterprise State Roaming の管理が Windows 設定のバックアップと復元へ移管</td></tr>
 <tr><td>Windows 11 26H2 以降</td><td><strong>Windows バックアップが対象デバイスで既定有効化</strong>（復元ポリシーは引き続き明示構成が必要）</td></tr>
 <tr><td>日付未定</td><td>WSUS の開発終了、WMIC・VBScript の削除、Sysprep UI の削除</td></tr>
@@ -138,7 +138,7 @@
 <tbody>
 <tr><td><code>index.html</code></td><td>本ページ（表紙・文書構成・方式一覧・使い方）</td></tr>
 <tr><td><code>01_technical_spec.html</code></td><td>第I編 技術仕様書（全 25 章）</td></tr>
-<tr><td><code>02_parameter_sheet.html</code></td><td>第II編 パラメータシート（18 区分・476 行、フィルタ機能付き）</td></tr>
+<tr><td><code>02_parameter_sheet.html</code></td><td>第II編 パラメータシート（18 区分・477 行、フィルタ機能付き）</td></tr>
 <tr><td><code>03_source_list.html</code></td><td>別冊 出典一覧表（51 件）</td></tr>
 <tr><td><code>assets/style.css</code></td><td>共通スタイル（印刷レイアウト対応）</td></tr>
 </tbody>
@@ -146,7 +146,7 @@
 <p>各ファイルはブラウザーの印刷機能で PDF 化できるよう、印刷用スタイル（ヘッダー固定の解除、行分割の抑制）を適用している。</p>
 
 <footer>
-<p>Windows OS 端末キッティング方式 技術仕様書・パラメータシート一式 v1.0／作成日 2026-09-19。<br>
+<p>Windows OS 端末キッティング方式 技術仕様書・パラメータシート一式 v1.3／作成日 2026-09-19（2026-09-29 改訂）。<br>
 記載内容はすべて Microsoft 公式ドキュメント（Microsoft Learn／参照日 2026-09-19）に基づく。数値・仕様は変更される可能性があるため、適用前に別冊の URL で最新の記載を確認すること。公式の記載を確認できなかった値は <span class="tag dt">未確認</span> として明示している。</p>
 </footer>
 
