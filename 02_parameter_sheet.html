@@ -20,9 +20,10 @@
   <p class="kicker">DOCUMENT II / PARAMETER SHEET</p>
   <h1>Windows OS 端末（パソコン）<br>キッティング方式 パラメータシート</h1>
   <table>
-    <tr><th>文書番号</th><td>WKT-PARAM-2026-01（v1.0）</td></tr>
-    <tr><th>作成日</th><td>2026-09-19</td></tr>
-    <tr><th>収録件数</th><td>18 区分・476 パラメータ</td></tr>
+    <tr><th>文書番号</th><td>WKT-PARAM-2026-01（v1.3）</td></tr>
+    <tr><th>作成日</th><td>2026-09-19（v1.3 改訂 2026-09-29）</td></tr>
+    <tr><th>改訂</th><td>v1.1（2026-09-29）：<strong>ADK-025 を追加</strong>。出典 S-06 が 2026-09-22 に更新され、ADK 10.1.26100.9457（2026-09）が公開されていたため（この 1 件のみ参照日 2026-09-29）。<br>v1.2（2026-09-29）：<strong>SCC-005 の対象 Configuration Manager 版を 2509／2603／2609 に更新</strong>。出典 S-23 が 2026-09-22 に更新され、サポート表の列が 2503／2509／2603 から変わったため（ADK 各版の可否そのものは変更なし）。あわせて S-17 の再取得で SYS-019〜021 の記述を原文で確認した。<br>v1.3（2026-09-29）：<strong>ADK-006 の値を「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新</strong>。出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。</td></tr>
+    <tr><th>収録件数</th><td>18 区分・477 パラメータ</td></tr>
     <tr><th>列の意味</th><td>ID／パラメータ／既定値／設定可能範囲・上限／単位／適用スコープ／出典（別冊の出典 ID）</td></tr>
     <tr><th>凡例</th><td><span class="tag dt">変更不可</span> 設定変更できない値　<span class="tag dt">未確認</span> 公式ドキュメントで原文を確認できていない値　<span class="tag na">非サポート</span> サポートされない構成　「—」該当なし・既定値なし</td></tr>
   </table>
@@ -115,13 +116,13 @@
 <tr><td class="id">DSK-019</td><td>ConfigMgr OSD がサポートするディスク構成</td><td>—</td><td>ベーシックディスク、またはダイナミックディスク上のシンプルボリューム。<strong>スパン／ストライプ（RAID 0）／ミラー（RAID 1）／パリティ（RAID 5）は非サポート</strong></td><td>—</td><td>ディスク</td><td class="src">S-24</td></tr>
 <tr><td class="id">DSK-020</td><td>WinPE で作成したダイナミックディスクの扱い</td><td>—</td><td>WinPE はダイナミックディスクをサポートするが<strong>Windows セットアップはサポートしない</strong>（インストールしても Windows 側で利用できない）</td><td>—</td><td>ディスク</td><td class="src">S-07</td></tr>
 
-<tr class="grp"><td colspan="7">ADK｜Windows ADK・WinPE（24 件）</td></tr>
+<tr class="grp"><td colspan="7">ADK｜Windows ADK・WinPE（25 件）</td></tr>
 <tr><td class="id">ADK-001</td><td>ADK 10.1.26100.2454（2024-12）のサポート OS</td><td>—</td><td>Windows 11 25H2／24H2 および旧サポート対象 Windows 10／11、Windows Server 2025／2022</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-002</td><td>ADK 10.1.28000.1（2025-11）のサポート OS</td><td>—</td><td>Windows 11 バージョン 26H1 Arm64</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-003</td><td>ADK 10.1.25398.1 のサポート OS</td><td>—</td><td>Windows 11 23H2 および旧サポート対象 Windows 10／11、Windows Server 2022</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-004</td><td>WinPE の提供形態</td><td>—</td><td>ADK とは別のアドオン（Windows 10 バージョン 1809 より前は ADK 同梱）</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-005</td><td>32 ビット WinPE の最終提供版</td><td>—</td><td>Windows 10 バージョン 2004 用 WinPE アドオン。<strong>Windows 11 22H2 用以降には含まれず、Windows 11 の展開には使えない</strong></td><td>—</td><td>ADK</td><td class="src">S-06／S-23</td></tr>
-<tr><td class="id">ADK-006</td><td>ADK 適用必須パッチ（WSIM 脆弱性 CVE-2026-25166）</td><td>—</td><td>KB5079391 または KB5079489 以降</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
+<tr><td class="id">ADK-006</td><td>ADK 適用必須パッチ（WSIM 脆弱性 CVE-2026-25166）</td><td>—</td><td>KB5079489 以降</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-007</td><td>BlackLotus UEFI ブートキット修正済みの ADK</td><td>—</td><td>ADK 10.1.26100.1（2024-05）以降のブートイメージは適用済み</td><td>—</td><td>ブートイメージ</td><td class="src">S-23</td></tr>
 <tr><td class="id">ADK-008</td><td>ADK 版の選択方針</td><td>—</td><td>作業対象 Windows と一致する版。混在環境では環境内で最新の OS に合わせる</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 <tr><td class="id">ADK-009</td><td>USMT・WSIM・評価キットの版選択</td><td>—</td><td><strong>そのツールを使う OS に一致する ADK の版</strong></td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
@@ -140,6 +141,7 @@
 <tr><td class="id">ADK-022</td><td>32 ビット WinPE／セットアップでの 64 ビット OS インストール</td><td>—</td><td>可能（クロスプラットフォーム展開）</td><td>—</td><td>WinPE</td><td class="src">S-07</td></tr>
 <tr><td class="id">ADK-023</td><td>WinPE の用途制限</td><td>—</td><td><strong>展開と回復以外の目的に使用してはならない</strong>（ハードウェア検証・シンクライアント・組込み OS は対象外）</td><td>—</td><td>WinPE</td><td class="src">S-07</td></tr>
 <tr><td class="id">ADK-024</td><td>ADK のインストール形態</td><td>—</td><td>オンライン、オフライン、サイレント（自動化用）</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
+<tr><td class="id">ADK-025</td><td>ADK 10.1.26100.9457（2026-09）のサポート OS</td><td>—</td><td>Windows 11 26H2／25H2／24H2 および旧サポート対象 Windows 10／11、Windows Server 2025／2022。<strong>ADK 10.1.26100.2454 を置き換える版</strong>で、入手済みの場合は再ダウンロードして入れ直すことが推奨される</td><td>—</td><td>ADK</td><td class="src">S-06</td></tr>
 
 <tr class="grp"><td colspan="7">IMG｜イメージ形式・DISM（30 件）</td></tr>
 <tr><td class="id">IMG-001</td><td>WIM の圧縮形式の混在</td><td>—</td><td>1 つの WIM ファイルは 1 つの圧縮形式のみ。<strong>追加（/Append-Image）は同じ圧縮形式に限る</strong></td><td>—</td><td>WIM</td><td class="src">S-08</td></tr>
@@ -286,7 +288,7 @@
 <tr><td class="id">SCC-002</td><td>ADK が必要なサイトシステム</td><td>—</td><td>最上位サイトのサイトサーバー、各プライマリサイトのサイトサーバー、SMS プロバイダーの全インスタンス</td><td>—</td><td>サイト</td><td class="src">S-24</td></tr>
 <tr><td class="id">SCC-003</td><td>ADK の導入タイミング</td><td>—</td><td><strong>ConfigMgr サイトのインストール前に手動で導入</strong></td><td>—</td><td>サイト</td><td class="src">S-24</td></tr>
 <tr><td class="id">SCC-004</td><td>導入すべき ADK 機能</td><td>—</td><td>USMT（SMS プロバイダーには不要）、Windows 展開ツール、WinPE</td><td>—</td><td>サイト</td><td class="src">S-24</td></tr>
-<tr><td class="id">SCC-005</td><td>ConfigMgr 2503／2509／2603 でサポートされる ADK</td><td>—</td><td>10.1.26100.2454、10.1.26100.1、10.1.22621.1、10.1.22000、10.1.20348</td><td>—</td><td>サイト</td><td class="src">S-23</td></tr>
+<tr><td class="id">SCC-005</td><td>ConfigMgr 2509／2603／2609 でサポートされる ADK</td><td>—</td><td>10.1.26100.2454、10.1.26100.1、10.1.22621.1、10.1.22000、10.1.20348</td><td>—</td><td>サイト</td><td class="src">S-23</td></tr>
 <tr><td class="id">SCC-006</td><td>同 3 版でサポートされない ADK</td><td>—</td><td>10.1.28000.1、10.1.25398.1、10.1.19041（EOS）</td><td>—</td><td>サイト</td><td class="src">S-23</td></tr>
 <tr><td class="id">SCC-007</td><td>ARM64 OS 展開に必要な ADK</td><td>—</td><td>ConfigMgr 2403 以降で <strong>ADK 10.1.26100.X 以降が必須</strong></td><td>—</td><td>サイト</td><td class="src">S-23</td></tr>
 <tr><td class="id">SCC-008</td><td>ADK 10.1.25398.1 の WinPE の既知問題</td><td>—</td><td>WinPE で VBScript が動作しない、BitLocker 事前プロビジョニングが動作しない、UFS ストレージ機（Surface Go 4 等）が動作しない</td><td>—</td><td>ブートイメージ</td><td class="src">S-23</td></tr>

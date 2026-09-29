@@ -20,11 +20,12 @@
   <p class="kicker">DOCUMENT I / TECHNICAL SPECIFICATION</p>
   <h1>Windows OS 端末（パソコン）<br>キッティング方式 技術仕様書</h1>
   <table>
-    <tr><th>文書番号</th><td>WKT-SPEC-2026-01（v1.0）</td></tr>
-    <tr><th>作成日</th><td>2026-09-19</td></tr>
+    <tr><th>文書番号</th><td>WKT-SPEC-2026-01（v1.2）</td></tr>
+    <tr><th>作成日</th><td>2026-09-19（v1.2 改訂 2026-09-29）</td></tr>
+    <tr><th>改訂</th><td>v1.1（2026-09-29）：第13章の ADK サポート表と第25章の年表で、対象 Configuration Manager 版を<strong>2503／2509／2603 から 2509／2603／2609 へ更新</strong>。出典 S-23 が 2026-09-22 に更新され表の列が変わったため（ADK 各版の可否そのものは変更なし）。<br>v1.2（2026-09-29）：第6章と第25章の年表で、CVE-2026-25166 に対処する ADK 必須パッチを<strong>「KB5079391 または KB5079489 以降」から「KB5079489 以降」へ更新</strong>。出典 S-06 の 2026-09-22 更新版から KB5079391 の記載が無くなったため。</td></tr>
     <tr><th>対象</th><td>Windows 11（22H2〜25H2、Enterprise LTSC 2024 を含む）／Windows 10（22H2・サポート終了後の扱いを含む）の企業向けキッティング。イメージ方式（WIM／FFU）、応答ファイル、プロビジョニングパッケージ、Configuration Manager OSD、Windows Autopilot、Autopilot device preparation、および前提となるハードウェア要件・セキュリティ初期設定・データ移行・更新の組み込み。</td></tr>
     <tr><th>対応文書</th><td>第II編 パラメータシート（WKT-PARAM-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）</td></tr>
-    <tr><th>出典方針</th><td>Microsoft 公式ドキュメント（Microsoft Learn）のみ。参照日はすべて 2026-09-19。公式に記載を確認できなかった値は <span class="tag dt">未確認</span> と明示する。</td></tr>
+    <tr><th>出典方針</th><td>Microsoft 公式ドキュメント（Microsoft Learn）のみ。参照日はすべて 2026-09-19（S-06・S-17・S-23 のみ 2026-09-29 に再取得）。公式に記載を確認できなかった値は <span class="tag dt">未確認</span> と明示する。</td></tr>
   </table>
 </div>
 
@@ -258,7 +259,7 @@
 <div class="warn">
 <p><strong>ADK に関する確定した注意事項</strong></p>
 <ol style="margin-bottom:0">
-  <li><strong>CVE-2026-25166</strong>（Windows システムイメージマネージャー＝WSIM の脆弱性）に対処する ADK パッチ（KB5079391 または KB5079489 以降）の適用が求められている。すべての ADK 利用者に最新 ADK への更新とパッチ適用が強く推奨される（<code>S-06</code>）。</li>
+  <li><strong>CVE-2026-25166</strong>（Windows システムイメージマネージャー＝WSIM の脆弱性）に対処する ADK パッチ（KB5079489 以降）の適用が求められている。すべての ADK 利用者に最新 ADK への更新とパッチ適用が強く推奨される（<code>S-06</code>）。</li>
   <li><strong>32 ビット版 WinPE は Windows 11 バージョン 22H2 用 ADK 以降の WinPE アドオンに含まれない</strong>。最終サポート版は Windows 10 バージョン 2004 用 WinPE アドオンで、これで Windows 11 を展開することはできない（<code>S-06</code>／<code>S-23</code>）。</li>
   <li>ADK 10.1.26100.1（2024 年 5 月）以降のブートイメージには<strong>BlackLotus UEFI ブートキット脆弱性の修正が適用済み</strong>である。それより前の ADK のブートイメージを使う場合は手動で適用が必要（<code>S-23</code>）。</li>
   <li>混在環境では「環境内で最新の OS に合わせた ADK」を使う。USMT・WSIM・評価キットは<strong>使用対象 OS に一致する ADK の版</strong>を使う（<code>S-06</code>）。</li>
@@ -587,9 +588,9 @@
 </table>
 
 <h3>13.3 ADK 版のサポートマトリクス</h3>
-<p>2026-09 時点の公式表では、ConfigMgr 2503／2509／2603 のいずれでも次のとおりである（<code>S-23</code>）。</p>
+<p>2026-09 時点の公式表では、ConfigMgr 2509／2603／2609 のいずれでも次のとおりである（<code>S-23</code>）。</p>
 <table class="tbl">
-<thead><tr><th style="width:330px">ADK 版</th><th>2503／2509／2603</th></tr></thead>
+<thead><tr><th style="width:330px">ADK 版</th><th>2509／2603／2609</th></tr></thead>
 <tbody>
 <tr><td>ADK 10.1.28000.1（2025 年 11 月更新）</td><td><span class="tag na">非サポート</span></td></tr>
 <tr><td>ADK 10.1.26100.2454（2024 年 12 月更新）</td><td><span class="tag ok">サポート</span></td></tr>
@@ -1284,10 +1285,10 @@
 <tr><td><strong>2025-10-14</strong></td><td><strong>Windows 10 サポート終了</strong></td><td>Windows 11 への移行完了、または ESU 購入。ESU は 22H2 のみ対象</td><td class="src">S-48</td></tr>
 <tr><td>2025-10-14</td><td>Windows 11 25H2 の WSUS／ConfigMgr 経由提供開始</td><td>OSD の OS アップグレードパッケージを 25H2 へ切り替える判断時期</td><td class="src">S-50</td></tr>
 <tr><td>2025-11</td><td>Windows 10 ESU 1 年目開始（61 USD／台）</td><td>2 年目以降は価格が倍。移行完了時期の逆算が必要</td><td class="src">S-48</td></tr>
-<tr><td>2025-11</td><td>ADK 10.1.28000.1 公開（26H1 Arm64 向け）</td><td><strong>ConfigMgr 2503／2509／2603 では非サポート</strong>。混在させない</td><td class="src">S-06／S-23</td></tr>
+<tr><td>2025-11</td><td>ADK 10.1.28000.1 公開（26H1 Arm64 向け）</td><td><strong>ConfigMgr 2509／2603／2609 では非サポート</strong>。混在させない</td><td class="src">S-06／S-23</td></tr>
 <tr><td><strong>2026-01-06</strong></td><td><strong>MDT の即時提供終了が公表</strong></td><td>移行先は Autopilot または ConfigMgr OSD の二択。直接の移行パスなし</td><td class="src">S-21</td></tr>
 <tr><td>2026-01</td><td>ESP の「Windows 品質更新をインストールする」の OS 側強制が「2026-01 B」品質更新に含まれる</td><td>OOBE 中の更新適用の挙動が変わる。プロビジョニング時間 20〜40 分増を織り込む</td><td class="src">S-38</td></tr>
-<tr><td>2026 年中</td><td>ADK の CVE-2026-25166（WSIM の脆弱性）対応パッチ適用が必須化</td><td>KB5079391／KB5079489 以降のパッチを適用した ADK を使う</td><td class="src">S-06</td></tr>
+<tr><td>2026 年中</td><td>ADK の CVE-2026-25166（WSIM の脆弱性）対応パッチ適用が必須化</td><td>KB5079489 以降のパッチを適用した ADK を使う</td><td class="src">S-06</td></tr>
 <tr><td>2026-06</td><td>ConfigMgr の Microsoft Connected Cache 統合の非推奨を公表（終了日 TBD）</td><td>スタンドアロン版 MCC への移行を検討</td><td class="src">S-22</td></tr>
 <tr><td>2026-07</td><td>Enterprise State Roaming の管理が Windows 設定のバックアップと復元へ移管</td><td>ユーザー設定移行の設計を Windows Backup for Organizations 前提に更新</td><td class="src">S-45</td></tr>
 <tr><td>2026-10-14 頃<br>（予定）</td><td>Windows 11 24H2 Pro のサービシング終了（公開日から 24 か月）</td><td>Pro 端末は 25H2 以降へ。Enterprise は 36 か月</td><td class="src">S-49</td></tr>

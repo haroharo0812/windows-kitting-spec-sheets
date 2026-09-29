@@ -20,8 +20,8 @@
   <p class="kicker">APPENDIX / SOURCE LIST</p>
   <h1>Windows OS 端末（パソコン）<br>キッティング方式 出典一覧表</h1>
   <table>
-    <tr><th>文書番号</th><td>WKT-SRC-2026-01（v1.0）</td></tr>
-    <tr><th>作成日・参照日</th><td>2026-09-19（すべての出典の参照日）</td></tr>
+    <tr><th>文書番号</th><td>WKT-SRC-2026-01（v1.3）</td></tr>
+    <tr><th>作成日・参照日</th><td>2026-09-19（すべての出典の参照日）／<strong>S-06・S-17・S-23 は 2026-09-29 に再取得</strong></td></tr>
     <tr><th>収録件数</th><td>51 件（すべて Microsoft Learn）</td></tr>
     <tr><th>用途</th><td>第I編・第II編の各記述の一次情報への追跡、および定期的な値の再確認</td></tr>
   </table>
@@ -31,7 +31,7 @@
 <ol>
   <li><strong>一次情報のみ</strong>：Microsoft Learn の記載だけを採用した。ベンダーブログ、コミュニティ記事、第三者メディア、Microsoft Q&amp;A の回答は値の根拠として採用していない。</li>
   <li><strong>「文書更新日」の記載</strong>：Microsoft Learn の各ページが持つ <code>ms.date</code>（著者による日付）と <code>updated_at</code>（ページ更新日）の両方を確認し、両者が異なる場合は「<em>ms.date</em>（更新 <em>updated_at</em>）」の形で併記した。</li>
-  <li><strong>要約応答で取得した 1 件を明示</strong>：S-17（OEM 展開ラボ）は、取得結果が原文マークダウンではなく要約形式で返ったため、<strong>原文の文言そのままではない</strong>。第I編第8章の作成順序と回復パーティションの空き容量目安はこの出典に依拠しているため、実装前に原文を直接確認することを推奨する。表の「取得方法」列に明記した。</li>
+  <li><strong>S-17 の再取得（2026-09-29）</strong>：初版では S-17（OEM 展開ラボ）の取得結果が要約形式で返ったため「原文の文言そのままではない」と注記していたが、2026-09-29 に<strong>原文を全文取得して確認し、この制約は解消した</strong>。第I編第8章の作成順序（言語→LCU、アプリは言語と Features on Demand の後）と、出荷前に OOBE を 1 回通す要件は、いずれも原文の記述と一致することを確認している。</li>
   <li><strong>リダイレクトされた URL の扱い</strong>：S-38（登録ステータスページ）と S-39（登録制限）は、Intune ドキュメントの再編に伴い当初の URL から別パスへリダイレクトされた。表にはリダイレクト後の正規 URL（canonical URL）を記載している。</li>
   <li><strong>アーカイブ・旧版文書の扱い</strong>：S-03（最小ハードウェア要件の概要）と S-14（構成パスの仕組み）は更新日が古い（2021 年・2022 年）が、いずれも現行ドキュメントから参照される現役ページであり、構成パスの定義のように仕様が変わっていない領域の根拠として採用した。</li>
   <li><strong>採用しなかった情報</strong>：Windows 11 バージョン 24H2 の POPCNT／SSE4.2 必須化（Microsoft Q&amp;A・コミュニティで言及されるが Learn 上の原文を確認できず）、OEM 各社の工場出荷カスタマイズサービスの仕様、サードパーティー製キッティングツールの仕様、Windows／Microsoft 365／Intune の各ライセンス価格。これらは第II編で <span class="tag dt">未確認</span> として扱うか、対象外とした。</li>
@@ -67,8 +67,8 @@
 <th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
 </tr></thead>
 <tbody>
-<tr><td class="id">S-06</td><td>Download and Install the Windows ADK</td><td>2022-05-24<br>（更新 2026-08-12）</td><td>本文取得</td>
-<td><a href="https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/get-started/adk-install</a><br>ADK 各版とサポート OS（10.1.26100.2454／10.1.28000.1／10.1.25398.1／2004）、CVE-2026-25166 と必須パッチ（KB5079391／KB5079489）、32 ビット WinPE の最終提供版、版選択の考え方、USMT・WSIM・評価キットの版一致、インストール形態</td></tr>
+<tr><td class="id">S-06</td><td>Download and Install the Windows ADK</td><td>2022-05-24<br>（更新 2026-09-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/get-started/adk-install</a><br>ADK 各版とサポート OS（10.1.26100.9457／10.1.26100.2454／10.1.28000.1／10.1.25398.1／2004）、CVE-2026-25166 と必須パッチ（KB5079489 以降）、32 ビット WinPE の最終提供版、版選択の考え方、USMT・WSIM・評価キットの版一致、インストール形態</td></tr>
 <tr><td class="id">S-07</td><td>Windows PE (WinPE)</td><td>2021-09-30<br>（更新 2026-04-15）</td><td>本文取得</td>
 <td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro</a><br>512 MB・RAM ディスクブート要件、240 時間（1803 以降）／72 時間（1709 以前）、FAT32 の 4 GB／32 GB 制限、非サポート機能一覧、用途制限、<strong>Windows 11 展開時の WinPE-WMI／WinPE-SecureStartup 必須</strong>、ダイナミックディスクの扱い、UEFI／Legacy モードの起動</td></tr>
 <tr><td class="id">S-08</td><td>DISM Image Management Command-Line Options</td><td>2021-08-24<br>（更新 2024-06-06）</td><td>本文取得</td>
@@ -89,8 +89,8 @@
 <td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-command-line-options" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-command-line-options</a><br>/Auto と応答ファイルの排他、<strong>Windows 11 の /EULA accept 必須</strong>、/BitLocker の既定 TryKeepActive、/CompactOS・/ReflectDrivers・/NoReboot の WinPE サポートが 24H2 以降、/SkipFinalize と /Finalize、/ResizeRecoveryPartition、/DynamicUpdate、/ImageIndex のエラーコード</td></tr>
 <tr><td class="id">S-16</td><td>Add languages to Windows images</td><td>2021-10-17<br>（更新 2023-03-17）</td><td>本文取得</td>
 <td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/add-language-packs-to-windows" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/add-language-packs-to-windows</a><br>言語パック・LIP・言語 FOD の追加手順、<strong>LCU の後に言語を追加した場合は LCU の再インストールが必要</strong>、FOD は /Add-Capability で追加、言語の削除は逆順、オンライン保留中操作があるイメージからは削除不可、Windows 11 の既定 UI 言語の扱い、WinRE への言語追加</td></tr>
-<tr><td class="id">S-17</td><td>OEM deployment of Windows desktop editions（技術者向けイメージングラボ）</td><td>2024-12-20</td><td><strong>本文取得（要約応答）</strong></td>
-<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions</a><br>参照イメージ作成の全 15 工程（言語→SSU→LCU→ドライバー→アプリ→オフラインカスタマイズ→監査モード→ScanState→Sysprep→キャプチャ）、回復パーティションの空き容量目安、出荷前に OOBE を 1 回通す要件。<strong>取得結果が要約形式のため原文の文言そのままではない</strong></td></tr>
+<tr><td class="id">S-17</td><td>OEM deployment of Windows desktop editions（技術者向けイメージングラボ）</td><td>2024-12-20<br>（更新 2026-06-11）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions</a><br>参照イメージ作成の全 15 工程（言語→SSU→LCU→ドライバー→アプリ→オフラインカスタマイズ→監査モード→ScanState→Sysprep→キャプチャ）、回復パーティションの空き容量目安、出荷前に OOBE を 1 回通す要件。<strong>2026-09-29 に原文を全文取得して確認済み</strong></td></tr>
 </tbody>
 </table>
 </div>
@@ -112,8 +112,8 @@
 <td><a href="https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement" target="_blank" rel="noopener">learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement</a><br>即時提供終了の公表、影響（サポート・更新なし、ダウンロード削除の可能性、新 OS 互換性更新なし）、代替（Autopilot 推奨／ConfigMgr OSD は完全サポート）、推奨される 5 つの手順、FAQ（即時停止ではない／直接の移行パスはない）</td></tr>
 <tr><td class="id">S-22</td><td>Deprecated features - Configuration Manager</td><td>2024-12-04<br>（更新 2026-08-31）</td><td>本文取得</td>
 <td><a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/changes/deprecated/removed-and-deprecated-cmfeatures" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/core/plan-design/changes/deprecated/removed-and-deprecated-cmfeatures</a><br>MDT 統合の非推奨（初回公表 2024 年 12 月／サポート終了 2025-10-10 以降の最初のリリース）と除去手順、Microsoft Connected Cache 統合の非推奨（2026 年 6 月公表）、その他の非推奨・削除機能一覧</td></tr>
-<tr><td class="id">S-23</td><td>Support for the Windows ADK - Configuration Manager</td><td>2024-12-06<br>（更新 2026-08-31）</td><td>本文取得</td>
-<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk</a><br>ConfigMgr 2503／2509／2603 × ADK 各版のサポート表、ARM64 に必要な ADK、ADK 10.1.25398.1 の WinPE が非サポートである理由（VBScript・BitLocker 事前プロビジョニング・UFS）、BlackLotus 対応済み ADK、32 ビット WinPE、ADK 10.1.22000 の TPM 所有失敗と回避策</td></tr>
+<tr><td class="id">S-23</td><td>Support for the Windows ADK - Configuration Manager</td><td>2026-09-22<br>（更新 2026-09-28）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk</a><br>ConfigMgr 2509／2603／2609 × ADK 各版のサポート表、ARM64 に必要な ADK、ADK 10.1.25398.1 の WinPE が非サポートである理由（VBScript・BitLocker 事前プロビジョニング・UFS）、BlackLotus 対応済み ADK、32 ビット WinPE、ADK 10.1.22000 の TPM 所有失敗と回避策</td></tr>
 <tr><td class="id">S-24</td><td>OSD infrastructure requirements - Configuration Manager</td><td>2021-09-08<br>（更新 2026-08-31）</td><td>本文取得</td>
 <td><a href="https://learn.microsoft.com/en-us/intune/configmgr/osd/plan-design/infrastructure-requirements-for-operating-system-deployment" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/osd/plan-design/infrastructure-requirements-for-operating-system-deployment</a><br>ADK が必要なサイトシステムと導入すべき機能、USMT／WSUS／IIS／WDS／DHCP の依存、サイトシステムロール、セキュリティロールと権限対象、WDS の要件と DHCP 同居時のポート・回避策、<strong>サポートされるディスク構成（シンプルボリュームのみ）</strong></td></tr>
 <tr><td class="id">S-25</td><td>Features Removed or No Longer Developed in Windows Server</td><td>2025-09-24<br>（更新 2026-03-19）</td><td>本文取得</td>
