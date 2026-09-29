@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows OS 端末キッティング方式 技術仕様書・パラメータシート 一式</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html" class="current">表紙・構成</a>
+  <a href="01_technical_spec.html">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">DOCUMENT SET / WINDOWS PC KITTING</p>
+  <h1>Windows OS 端末（パソコン）<br>キッティング方式 技術仕様書・パラメータシート 一式</h1>
+  <table>
+    <tr><th>文書体系</th><td>第I編 技術仕様書（WKT-SPEC-2026-01）／第II編 パラメータシート（WKT-PARAM-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）</td></tr>
+    <tr><th>版・作成日</th><td>v1.0／2026-09-19</td></tr>
+    <tr><th>調査対象</th><td>Windows 11（22H2〜25H2、Enterprise LTSC 2024 を含む）および Windows 10（22H2・サポート終了後の扱い）の企業向けキッティング方式の全体。イメージ方式（WIM／FFU）、無人インストール（応答ファイル）、プロビジョニングパッケージ、MDT（提供終了）、Configuration Manager OSD、WDS／PXE、Windows Autopilot（5 シナリオ）、Autopilot device preparation、デバイス関連付け、登録ステータスページ、参加方式、アプリ・ドライバー配布、セキュリティ初期設定、データ移行、更新の組み込みとライフサイクル</td></tr>
+    <tr><th>出典</th><td>Microsoft 公式ドキュメント 51 件（すべて Microsoft Learn／参照日 2026-09-19）</td></tr>
+  </table>
+</div>
+
+<h2>文書構成</h2>
+<div class="cards">
+  <div class="card">
+    <h3>第I編　技術仕様書</h3>
+    <p>全 25 章。工程モデルと 11 方式の分類・選択基準から、ハードウェア要件、ディスク構成、ADK／WinPE、DISM、Sysprep、応答ファイル、setup.exe、PPKG、MDT、ConfigMgr OSD、WDS、Autopilot 全シナリオ、device preparation、ESP、参加方式、アプリ配布、BitLocker／LAPS／エディション昇格、データ移行、命名・受入検査、更新とライフサイクルまでを叙述形式で整理。制約事項と未確認事項も明記。</p>
+    <a href="01_technical_spec.html">→ 01_technical_spec.html を開く</a>
+  </div>
+  <div class="card">
+    <h3>第II編　パラメータシート</h3>
+    <p>18 区分・476 パラメータ。「ID／パラメータ／既定値／設定可能範囲・上限／単位／適用スコープ／出典」の 7 列で一覧化。キーワード検索と区分フィルタを内蔵。</p>
+    <a href="02_parameter_sheet.html">→ 02_parameter_sheet.html を開く</a>
+  </div>
+  <div class="card">
+    <h3>別冊　出典一覧表</h3>
+    <p>全 51 出典の書誌情報（原題／文書更新日／取得方法／URL／主な参照箇所）。採用方針、要約応答で取得した 1 件の明示、リダイレクト URL の扱い、更新時の確認手順、扱わなかった領域を収録。</p>
+    <a href="03_source_list.html">→ 03_source_list.html を開く</a>
+  </div>
+</div>
+
+<h2>キッティング方式の一覧（第I編 第3章）</h2>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:44px">#</th><th style="width:240px">方式</th><th style="width:96px">支援状況</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>ディスク複製（Sysprep なし）</td><td><span class="tag na">非サポート</span></td><td>ハードウェアが同一でも <code>sysprep /generalize</code> なしの移動・コピーはサポートされない</td></tr>
+<tr><td class="num">2</td><td>WIM イメージ方式（Sysprep＋DISM）</td><td><span class="tag ok">サポート</span></td><td>ファイル単位で機種差に強い。パーティション構成は別途スクリプトが必要</td></tr>
+<tr><td class="num">3</td><td>FFU イメージ方式</td><td><span class="tag ok">サポート</span></td><td>セクター単位で高速。暗号化・VSS・MBR ディスクは取得不可</td></tr>
+<tr><td class="num">4</td><td>無人インストール（応答ファイル）</td><td><span class="tag ok">サポート</span></td><td>製品メディア＋Autounattend.xml。7 つの構成パスで設定を適用</td></tr>
+<tr><td class="num">5</td><td>プロビジョニングパッケージ（PPKG）</td><td><span class="tag ok">サポート</span></td><td>再イメージ不要。一括トークンは 180 日。Autopilot との併用は非推奨</td></tr>
+<tr><td class="num">6</td><td>Microsoft Deployment Toolkit（MDT）</td><td><span class="tag na">提供終了</span></td><td>2026-01-06 に即時提供終了。ConfigMgr 統合・単体ともサポート対象外</td></tr>
+<tr><td class="num">7</td><td>Configuration Manager OSD</td><td><span class="tag ok">サポート</span></td><td>オンプレミス基盤向けに「完全にサポートされる選択肢」と明示</td></tr>
+<tr><td class="num">8</td><td>Windows Autopilot（従来型）</td><td><span class="tag ok">サポート</span></td><td>ユーザードリブン／自己展開／事前プロビジョニング／既存デバイス／Reset の 5 系統</td></tr>
+<tr><td class="num">9</td><td>Autopilot device preparation</td><td><span class="tag ok">サポート</span></td><td>Entra 参加のみ。ESP を使わず、Win32 と LOB の混在が可能</td></tr>
+<tr><td class="num">10</td><td>デバイス関連付け（device association）</td><td><span class="tag ok">サポート</span></td><td>UEFI にテナント親和性マーカーを書き込み、登録前に端末を組織へ紐づける</td></tr>
+<tr><td class="num">11</td><td>WDS による boot.wim 展開</td><td><span class="tag na">部分廃止</span></td><td>Windows 11 のワークフローはブロックされる。PXE ブート自体は影響なし</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>パラメータ区分一覧</h2>
+<table class="tbl">
+<thead><tr><th style="width:80px">区分</th><th style="width:270px">対象</th><th style="width:66px">件数</th><th>主な収録内容</th></tr></thead>
+<tbody>
+<tr><td class="id">HWR</td><td>ハードウェア・ファームウェア要件</td><td class="num">22</td><td>Windows 11 最小要件、TPM 2.0、UEFI／セキュアブート、VM 要件、Legacy／CSM の禁止</td></tr>
+<tr><td class="id">DSK</td><td>ディスク・パーティション構成</td><td class="num">20</td><td>ESP 200／300 MB、MSR 16 MB、Windows 20 GB＋空き 16 GB、回復パーティションの算定式と 990 MB</td></tr>
+<tr><td class="id">ADK</td><td>Windows ADK・WinPE</td><td class="num">24</td><td>ADK 各版のサポート OS、必須パッチ、WinPE 240 時間・512 MB、Windows 11 展開時の必須 OC</td></tr>
+<tr><td class="id">IMG</td><td>イメージ形式・DISM</td><td class="num">30</td><td>WIM／ESD／SWM／FFU／VHDX、圧縮オプション、FFU の 6 つの制約、ポータブル FFU の要件</td></tr>
+<tr><td class="id">SYS</td><td>Sysprep・参照イメージ作成</td><td class="num">22</td><td>1,001 回、Store アプリ更新後の失敗、ログ出力先、言語→更新→アプリの順序</td></tr>
+<tr><td class="id">UAF</td><td>応答ファイル・構成パス</td><td class="num">22</td><td>7 つの構成パス、暗黙の検索順序 8 段、機微データの残存と削除、注釈の影響</td></tr>
+<tr><td class="id">SUP</td><td>Windows セットアップ（setup.exe）</td><td class="num">26</td><td>/Auto と応答ファイルの排他、Windows 11 の /EULA accept、/BitLocker の既定、/SkipFinalize</td></tr>
+<tr><td class="id">PPG</td><td>プロビジョニングパッケージ・一括登録</td><td class="num">18</td><td>一括トークン 180 日、必要ロール、MFA 非サポート、既定の登録制限のみ適用、失敗時のリスク</td></tr>
+<tr><td class="id">MDT</td><td>Microsoft Deployment Toolkit</td><td class="num">10</td><td>提供終了の内容、除去手順、最終ビルド 8456 とサポート OS</td></tr>
+<tr><td class="id">SCC</td><td>Configuration Manager OSD</td><td class="num">24</td><td>ADK サポート表、PXE／DHCP のポート、Autopilot for existing devices の JSON 制約</td></tr>
+<tr><td class="id">WDS</td><td>WDS・PXE</td><td class="num">12</td><td>boot.wim 展開の部分廃止の切り分け、WSUS・WMIC・VBScript・PowerShell 2.0 の状況</td></tr>
+<tr><td class="id">APT</td><td>Windows Autopilot（従来型）</td><td class="num">75</td><td>ネットワーク要件と URL、CSV 500 行、プロファイル 350、デバイス名 15 文字、90 分／6 か月、Reset の制約</td></tr>
+<tr><td class="id">ADP</td><td>Autopilot device preparation・関連付け</td><td class="num">30</td><td>Entra 参加のみ、アプリ 25・スクリプト 10、15〜720 分、デバイス名 63 文字、UEFI マーカー</td></tr>
+<tr><td class="id">ESP</td><td>登録ステータスページ</td><td class="num">24</td><td>プロファイル 51、タイムアウト 60 分、ブロックアプリ 100、品質更新の既定と副作用、追跡対象</td></tr>
+<tr><td class="id">INT</td><td>Intune 登録・アプリ・法人識別子</td><td class="num">26</td><td>デバイス数制限 1〜15、ユーザードリブン以外は既定強制、法人識別子 5,000 行／10 ファイル、Win32 30 GB</td></tr>
+<tr><td class="id">SEC</td><td>セキュリティ初期設定</td><td class="num">32</td><td>XTS-AES 128、24H2 での前提削除、LAPS のバックアップ先排他、Subscription Activation の 5 台</td></tr>
+<tr><td class="id">MIG</td><td>ユーザー環境の移行</td><td class="num">25</td><td>USMT の適用範囲、Windows Backup for Organizations の各要件・8 日周期・26H2 の既定変更</td></tr>
+<tr><td class="id">UPD</td><td>更新・ライフサイクル</td><td class="num">34</td><td>Windows 10 EOL と ESU、Pro 24／Enterprise 36 か月、延期 365／35 日、25H2 の有効化パッケージ</td></tr>
+</tbody>
+</table>
+
+<h2>本文書一式の使い方</h2>
+<ol>
+  <li><strong>方式選定フェーズ</strong>：第I編 第3章の方式一覧と選択基準で、自組織の参加方式・台数・ネットワーク・アプリ要件から候補を絞る。</li>
+  <li><strong>設計フェーズ</strong>：採用方式に対応する章（第5〜21章）で構造と制約の背景を把握し、第II編で設計値を確定する。</li>
+  <li><strong>レビューフェーズ</strong>：第II編のパラメータ ID を設計書の根拠欄に記載し、別冊の URL で一次情報まで遡れる状態にする。</li>
+  <li><strong>受入検査フェーズ</strong>：第I編 第22章 22.3 の 10 項目を検査チェックリストの下敷きにする。</li>
+  <li><strong>運用フェーズ</strong>：別冊 3 章の手順で四半期ごとに出典の更新日を確認し、差分があれば第II編を改訂する。</li>
+</ol>
+
+<div class="warn">
+<p><strong>設計・運用でとくに注意すべき 10 点</strong></p>
+<ol style="margin-bottom:0">
+  <li><strong>MDT は 2026-01-06 に即時提供終了</strong>。ConfigMgr 統合も単体もサポート対象外で、<strong>他ツールへの直接的な移行パスは存在しない</strong>。移行先は Autopilot 系か ConfigMgr OSD の二択（<code>MDT-001</code>〜<code>MDT-008</code>）。</li>
+  <li><strong>WDS の boot.wim 展開は Windows 11 でブロックされる</strong>。ただし PXE ブート自体とカスタム boot.wim（ConfigMgr 等）は影響を受けない。この切り分けを誤ると不要な基盤刷新を招く（<code>WDS-001</code>〜<code>WDS-006</code>）。</li>
+  <li><strong>Windows 11 を WinPE から展開するには <code>WinPE-WMI</code> と <code>WinPE-SecureStartup</code> が必須</strong>。欠くと「最小ハードウェア要件を満たしていません」で失敗する（<code>ADK-019</code>）。</li>
+  <li><strong>参照イメージは「言語 → SSU → LCU → ドライバー → アプリ」の順序を守る</strong>。LCU の後に言語を追加したら LCU の再インストールが必要（<code>SYS-019</code>／<code>SYS-020</code>）。</li>
+  <li><strong>Microsoft Store でアプリを更新した後の Sysprep は失敗する</strong>。参照イメージ作成中に Store を触らせない運用が必須（<code>SYS-016</code>）。</li>
+  <li><strong>応答ファイルは <code>%WINDIR%\panther</code> に残る</strong>。ドメインパスワードや製品キーを含む場合、出荷前の削除を手順に組み込む（<code>UAF-017</code>／<code>UAF-018</code>）。</li>
+  <li><strong>ESP で LOB（MSI）と Win32 アプリを混在させると失敗する</strong>（TrustedInstaller の競合）。混在が必要なら ESP を使わない Autopilot device preparation を選ぶ（<code>ESP-020</code>／<code>ADP-009</code>）。</li>
+  <li><strong>Autopilot の自己展開・事前プロビジョニングは仮想マシンでは動かない</strong>（Hyper-V の仮想 TPM を含む）。検証環境の設計を実機前提にする（<code>APT-048</code>／<code>APT-055</code>）。</li>
+  <li><strong>登録制限はユーザードリブンの登録にしか適用されない</strong>。自己展開・事前プロビジョニング・一括登録・Windows 365 では既定ポリシーが強制され、デバイス数制限は Autopilot と Entra 参加に効かない（<code>INT-003</code>〜<code>INT-005</code>）。</li>
+  <li><strong>デバイス名の上限が方式で異なる</strong>（従来型 Autopilot は 15 文字、device preparation は 63 文字）。将来の方式変更に耐えるため <strong>15 文字以内の命名規則</strong>を採る（<code>APT-039</code>／<code>ADP-017</code>）。</li>
+</ol>
+</div>
+
+<h2>時間軸で管理すべき主要な確定事項</h2>
+<table class="tbl">
+<thead><tr><th style="width:130px">時期</th><th>事項</th></tr></thead>
+<tbody>
+<tr><td>2025-10-14</td><td><strong>Windows 10 サポート終了</strong>。ESU は 22H2 のみ対象、1 年目 61 USD／台で毎年 2 倍・最大 3 年</td></tr>
+<tr><td>2025-10-10 以降<br>の最初のリリース</td><td>ConfigMgr の MDT 統合サポート終了</td></tr>
+<tr><td>2026-01-06</td><td><strong>MDT の即時提供終了が公表</strong></td></tr>
+<tr><td>2026-01</td><td>ESP の「Windows 品質更新をインストールする」の OS 側強制（プロビジョニング時間 20〜40 分増）</td></tr>
+<tr><td>2026 年中</td><td>ADK の CVE-2026-25166 対応パッチ（KB5079391／KB5079489 以降）の適用</td></tr>
+<tr><td>2026-07</td><td>Enterprise State Roaming の管理が Windows 設定のバックアップと復元へ移管</td></tr>
+<tr><td>Windows 11 26H2 以降</td><td><strong>Windows バックアップが対象デバイスで既定有効化</strong>（復元ポリシーは引き続き明示構成が必要）</td></tr>
+<tr><td>日付未定</td><td>WSUS の開発終了、WMIC・VBScript の削除、Sysprep UI の削除</td></tr>
+</tbody>
+</table>
+<p>詳細と出典は第I編 第24章に収録している。</p>
+
+<h2>ファイル構成</h2>
+<table class="tbl">
+<thead><tr><th style="width:280px">ファイル</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td><code>index.html</code></td><td>本ページ（表紙・文書構成・方式一覧・使い方）</td></tr>
+<tr><td><code>01_technical_spec.html</code></td><td>第I編 技術仕様書（全 25 章）</td></tr>
+<tr><td><code>02_parameter_sheet.html</code></td><td>第II編 パラメータシート（18 区分・476 行、フィルタ機能付き）</td></tr>
+<tr><td><code>03_source_list.html</code></td><td>別冊 出典一覧表（51 件）</td></tr>
+<tr><td><code>assets/style.css</code></td><td>共通スタイル（印刷レイアウト対応）</td></tr>
+</tbody>
+</table>
+<p>各ファイルはブラウザーの印刷機能で PDF 化できるよう、印刷用スタイル（ヘッダー固定の解除、行分割の抑制）を適用している。</p>
+
+<footer>
+<p>Windows OS 端末キッティング方式 技術仕様書・パラメータシート一式 v1.0／作成日 2026-09-19。<br>
+記載内容はすべて Microsoft 公式ドキュメント（Microsoft Learn／参照日 2026-09-19）に基づく。数値・仕様は変更される可能性があるため、適用前に別冊の URL で最新の記載を確認すること。公式の記載を確認できなかった値は <span class="tag dt">未確認</span> として明示している。</p>
+</footer>
+
+</div>
+</body>
+</html>

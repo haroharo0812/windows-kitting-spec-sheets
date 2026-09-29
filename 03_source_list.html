@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>別冊 出典一覧表 — Windows OS 端末キッティング方式</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html">表紙・構成</a>
+  <a href="01_technical_spec.html">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html" class="current">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">APPENDIX / SOURCE LIST</p>
+  <h1>Windows OS 端末（パソコン）<br>キッティング方式 出典一覧表</h1>
+  <table>
+    <tr><th>文書番号</th><td>WKT-SRC-2026-01（v1.0）</td></tr>
+    <tr><th>作成日・参照日</th><td>2026-09-19（すべての出典の参照日）</td></tr>
+    <tr><th>収録件数</th><td>51 件（すべて Microsoft Learn）</td></tr>
+    <tr><th>用途</th><td>第I編・第II編の各記述の一次情報への追跡、および定期的な値の再確認</td></tr>
+  </table>
+</div>
+
+<h2>1. 出典の採用方針</h2>
+<ol>
+  <li><strong>一次情報のみ</strong>：Microsoft Learn の記載だけを採用した。ベンダーブログ、コミュニティ記事、第三者メディア、Microsoft Q&amp;A の回答は値の根拠として採用していない。</li>
+  <li><strong>「文書更新日」の記載</strong>：Microsoft Learn の各ページが持つ <code>ms.date</code>（著者による日付）と <code>updated_at</code>（ページ更新日）の両方を確認し、両者が異なる場合は「<em>ms.date</em>（更新 <em>updated_at</em>）」の形で併記した。</li>
+  <li><strong>要約応答で取得した 1 件を明示</strong>：S-17（OEM 展開ラボ）は、取得結果が原文マークダウンではなく要約形式で返ったため、<strong>原文の文言そのままではない</strong>。第I編第8章の作成順序と回復パーティションの空き容量目安はこの出典に依拠しているため、実装前に原文を直接確認することを推奨する。表の「取得方法」列に明記した。</li>
+  <li><strong>リダイレクトされた URL の扱い</strong>：S-38（登録ステータスページ）と S-39（登録制限）は、Intune ドキュメントの再編に伴い当初の URL から別パスへリダイレクトされた。表にはリダイレクト後の正規 URL（canonical URL）を記載している。</li>
+  <li><strong>アーカイブ・旧版文書の扱い</strong>：S-03（最小ハードウェア要件の概要）と S-14（構成パスの仕組み）は更新日が古い（2021 年・2022 年）が、いずれも現行ドキュメントから参照される現役ページであり、構成パスの定義のように仕様が変わっていない領域の根拠として採用した。</li>
+  <li><strong>採用しなかった情報</strong>：Windows 11 バージョン 24H2 の POPCNT／SSE4.2 必須化（Microsoft Q&amp;A・コミュニティで言及されるが Learn 上の原文を確認できず）、OEM 各社の工場出荷カスタマイズサービスの仕様、サードパーティー製キッティングツールの仕様、Windows／Microsoft 365／Intune の各ライセンス価格。これらは第II編で <span class="tag dt">未確認</span> として扱うか、対象外とした。</li>
+</ol>
+
+<h2>2. 出典一覧</h2>
+
+<h3>2.1 ハードウェア要件・ディスク構成（S-01 〜 S-05）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-01</td><td>Windows 11 requirements</td><td>2026-07-14<br>（更新 2026-07-21）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements</a><br>最小ハードウェア要件（CPU・メモリ・ストレージ・TPM 2.0・UEFI／セキュアブート・ディスプレイ）、Home の MA 必須、Windows 10 からのアップグレード要件（2004 以降＋2021-09-14 更新）、S モード、仮想マシン要件（第 2 世代・vTPM・2 プロセッサ・4 GB）、機能別要件</td></tr>
+<tr><td class="id">S-02</td><td>Windows Processor Requirements</td><td>2026-08-31<br>（更新 2026-09-03）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/design/minimum/windows-processor-requirements" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/design/minimum/windows-processor-requirements</a><br>プロセッサ適格性の判定手段（PC Health Check・OEM 照会）、Windows IoT／Windows Server のプロセッサ一覧と認定の位置づけ</td></tr>
+<tr><td class="id">S-03</td><td>Minimum hardware requirements</td><td>2021-06-24<br>（更新 2021-09-01）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/design/minimum/minimum-hardware-requirements-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/design/minimum/minimum-hardware-requirements-overview</a><br>最小ハードウェア要件仕様書の位置づけ（起動・更新・基準体験の 3 目的）、Windows 11／10 の要件 PDF の所在</td></tr>
+<tr><td class="id">S-04</td><td>Windows processor requirements: Windows 11, version 24H2 supported Intel processors</td><td>2025-02-27<br>（更新 2026-02-11）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/design/minimum/supported/windows-11-24h2-supported-intel-processors" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/design/minimum/supported/windows-11-24h2-supported-intel-processors</a><br>サポートプロセッサ一覧の意味（最低ラインと後続世代の扱い、更新タイミング）、新規 Windows 11 デバイスのドライバー要件（WHCP または DCH）</td></tr>
+<tr><td class="id">S-05</td><td>UEFI/GPT-based hard drive partitions</td><td>2022-07-01<br>（更新 2026-09-09）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions</a><br>GPT 必須・128 パーティション・18 EB、ESP 200／300 MB・FAT32、MSR 16 MB、Windows 20／16 GB・16 GB 空き、回復パーティションの算定式と Type ID・配置要件、990 MB／250 MB の推奨、データパーティションの配置</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.2 ADK・WinPE・イメージング（S-06 〜 S-17）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-06</td><td>Download and Install the Windows ADK</td><td>2022-05-24<br>（更新 2026-08-12）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/get-started/adk-install" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/get-started/adk-install</a><br>ADK 各版とサポート OS（10.1.26100.2454／10.1.28000.1／10.1.25398.1／2004）、CVE-2026-25166 と必須パッチ（KB5079391／KB5079489）、32 ビット WinPE の最終提供版、版選択の考え方、USMT・WSIM・評価キットの版一致、インストール形態</td></tr>
+<tr><td class="id">S-07</td><td>Windows PE (WinPE)</td><td>2021-09-30<br>（更新 2026-04-15）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/winpe-intro</a><br>512 MB・RAM ディスクブート要件、240 時間（1803 以降）／72 時間（1709 以前）、FAT32 の 4 GB／32 GB 制限、非サポート機能一覧、用途制限、<strong>Windows 11 展開時の WinPE-WMI／WinPE-SecureStartup 必須</strong>、ダイナミックディスクの扱い、UEFI／Legacy モードの起動</td></tr>
+<tr><td class="id">S-08</td><td>DISM Image Management Command-Line Options</td><td>2021-08-24<br>（更新 2024-06-06）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-image-management-command-line-options-s14" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-image-management-command-line-options-s14</a><br>/Capture-Image・/Apply-Image・/Append-Image・/Export-Image・/Split-Image・/Capture-FFU・/Apply-FFU・/Split-FFU・/Optimize-FFU・/Optimize-Image・/Mount-Image・/Apply-SiloedPackage の構文と制約、圧縮オプション、/EA、/Compact と ScratchDir の FAT32 禁止、WIMBoot の非サポート</td></tr>
+<tr><td class="id">S-09</td><td>Capture and apply Windows Full Flash Update (FFU) images</td><td>2021-08-24<br>（更新 2023-01-27）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/deploy-windows-using-full-flash-update--ffu" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/deploy-windows-using-full-flash-update--ffu</a><br>FFU の制限（未最適化時の同容量以上、暗号化ディスク・VSS・MBR・圧縮 FFU 分割の非サポート、除外機構なし）、ポータブル FFU の要件（1903 以降・WinPE 1903 以降）、マウント時の挙動、USB／ネットワークの推奨</td></tr>
+<tr><td class="id">S-10</td><td>Sysprep Process Overview</td><td>2021-10-08<br>（更新 2026-06-03）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep-process-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep-process-overview</a><br>Sysprep の処理段階、管理者のみ・同時 1 インスタンス、<strong>UI の非推奨</strong>、Server Core の /quiet 必須、PersistAllDeviceInstalls、監査モードと OOBE、ログ出力先（Panther 3 か所）、Sysprep プロバイダー</td></tr>
+<tr><td class="id">S-11</td><td>Sysprep Command-Line Options</td><td>2021-10-02<br>（更新 2026-06-03）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep-command-line-options" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep-command-line-options</a><br>構文と全オプション（/audit・/generalize・/oobe・/mode:vm・/reboot・/shutdown・/quiet・/quit・/unattend）、<strong>一般化せずに別端末へ移動・コピーすることは非サポート</strong>、/mode:vm の制約</td></tr>
+<tr><td class="id">S-12</td><td>Sysprep (Generalize) a Windows installation</td><td>2021-09-30<br>（更新 2021-12-15）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep--generalize--a-windows-installation" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/sysprep--generalize--a-windows-installation</a><br><strong>実行回数上限 1,001 回（旧 OS は 3 回）</strong>、SID 置換の範囲、PersistAllDeviceInstalls、<strong>Microsoft Store アプリ更新後の Sysprep 失敗とエラー文</strong>、SkipRearm 不要の理由、監査モードからの一般化手順、応答ファイルによる自動一般化</td></tr>
+<tr><td class="id">S-13</td><td>Windows Setup Automation Overview</td><td>2021-09-30<br>（更新 2021-10-01）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-automation-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-automation-overview</a><br>Setupconfig.ini（書式・優先順位・WSUS 既定パス）、<strong>応答ファイルの暗黙の検索順序 8 段</strong>、キャッシュ先、機微データの削除と残存リスク、埋め込み位置による副作用、構成パスの注釈、オフラインイメージ内の差し替え手順</td></tr>
+<tr><td class="id">S-14</td><td>How Configuration Passes Work</td><td>2017-05-02<br>（更新 2022-03-16）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/how-configuration-passes-work" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/how-configuration-passes-work</a><br>7 つの構成パスの定義・実行契機・用途、起動に不可欠なドライバーの扱い、国際設定の適用タイミングと地域設定画面の表示／非表示、シナリオ別の実行順序</td></tr>
+<tr><td class="id">S-15</td><td>Windows Setup Command-Line Options</td><td>2025-11-12<br>（更新 2025-11-14）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-command-line-options" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-command-line-options</a><br>/Auto と応答ファイルの排他、<strong>Windows 11 の /EULA accept 必須</strong>、/BitLocker の既定 TryKeepActive、/CompactOS・/ReflectDrivers・/NoReboot の WinPE サポートが 24H2 以降、/SkipFinalize と /Finalize、/ResizeRecoveryPartition、/DynamicUpdate、/ImageIndex のエラーコード</td></tr>
+<tr><td class="id">S-16</td><td>Add languages to Windows images</td><td>2021-10-17<br>（更新 2023-03-17）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/add-language-packs-to-windows" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/add-language-packs-to-windows</a><br>言語パック・LIP・言語 FOD の追加手順、<strong>LCU の後に言語を追加した場合は LCU の再インストールが必要</strong>、FOD は /Add-Capability で追加、言語の削除は逆順、オンライン保留中操作があるイメージからは削除不可、Windows 11 の既定 UI 言語の扱い、WinRE への言語追加</td></tr>
+<tr><td class="id">S-17</td><td>OEM deployment of Windows desktop editions（技術者向けイメージングラボ）</td><td>2024-12-20</td><td><strong>本文取得（要約応答）</strong></td>
+<td><a href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/oem-deployment-of-windows-desktop-editions</a><br>参照イメージ作成の全 15 工程（言語→SSU→LCU→ドライバー→アプリ→オフラインカスタマイズ→監査モード→ScanState→Sysprep→キャプチャ）、回復パーティションの空き容量目安、出荷前に OOBE を 1 回通す要件。<strong>取得結果が要約形式のため原文の文言そのままではない</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.3 プロビジョニングパッケージ・MDT・ConfigMgr・WDS（S-18 〜 S-25）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-18</td><td>Provisioning packages overview</td><td>2024-07-08<br>（更新 2025-03-10）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/configuration/provisioning-packages/provisioning-packages" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/configuration/provisioning-packages/provisioning-packages</a><br>PPKG の位置づけ（数十〜数百台規模）、配布手段、構成できる項目一覧、一括トークンによる Entra 参加、<strong>「PPKG を使用した Intune 自動登録はサポートされない」旨</strong>、学校 PC ウィザードの削除</td></tr>
+<tr><td class="id">S-19</td><td>Bulk enrollment for Windows devices - Microsoft Intune</td><td>2025-09-29<br>（更新 2026-07-01）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/create-bulk-package" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/device-enrollment/windows/create-bulk-package</a><br><strong>一括トークンの有効期間 180 日</strong>、必要な Entra ロールと SyncFabric サービスプリンシパル、MFA 非サポート、認証方法の制限、MDM ユーザースコープ、取り消し方法、適用後 1 分での再起動、Wi-Fi のデバイス証明書、既定の登録制限のみ適用、プロビジョニング失敗のリスク、診断ログの確認先</td></tr>
+<tr><td class="id">S-20</td><td>MDT release notes - Configuration Manager</td><td>2022-08-12<br>（更新 2026-08-31）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/mdt/release-notes" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/mdt/release-notes</a><br>冒頭の <strong>「MDT は提供終了（retired）」</strong>の注意書き、最終ビルド 8456、サポート OS（Windows 10 1809 まで／ARM64 と以降の Windows は非サポート）、前提条件（.NET 4.0・PowerShell 3.0・最新 ADK と WinPE アドオン）、アップグレード元は 8450 のみ</td></tr>
+<tr><td class="id">S-21</td><td>Microsoft Deployment Toolkit (MDT) - Immediate Retirement Notice</td><td>2026-01-06<br>（更新 2026-01-07）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement" target="_blank" rel="noopener">learn.microsoft.com/en-us/troubleshoot/mem/configmgr/mdt/mdt-retirement</a><br>即時提供終了の公表、影響（サポート・更新なし、ダウンロード削除の可能性、新 OS 互換性更新なし）、代替（Autopilot 推奨／ConfigMgr OSD は完全サポート）、推奨される 5 つの手順、FAQ（即時停止ではない／直接の移行パスはない）</td></tr>
+<tr><td class="id">S-22</td><td>Deprecated features - Configuration Manager</td><td>2024-12-04<br>（更新 2026-08-31）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/changes/deprecated/removed-and-deprecated-cmfeatures" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/core/plan-design/changes/deprecated/removed-and-deprecated-cmfeatures</a><br>MDT 統合の非推奨（初回公表 2024 年 12 月／サポート終了 2025-10-10 以降の最初のリリース）と除去手順、Microsoft Connected Cache 統合の非推奨（2026 年 6 月公表）、その他の非推奨・削除機能一覧</td></tr>
+<tr><td class="id">S-23</td><td>Support for the Windows ADK - Configuration Manager</td><td>2024-12-06<br>（更新 2026-08-31）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/core/plan-design/configs/support-for-windows-adk</a><br>ConfigMgr 2503／2509／2603 × ADK 各版のサポート表、ARM64 に必要な ADK、ADK 10.1.25398.1 の WinPE が非サポートである理由（VBScript・BitLocker 事前プロビジョニング・UFS）、BlackLotus 対応済み ADK、32 ビット WinPE、ADK 10.1.22000 の TPM 所有失敗と回避策</td></tr>
+<tr><td class="id">S-24</td><td>OSD infrastructure requirements - Configuration Manager</td><td>2021-09-08<br>（更新 2026-08-31）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/configmgr/osd/plan-design/infrastructure-requirements-for-operating-system-deployment" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/configmgr/osd/plan-design/infrastructure-requirements-for-operating-system-deployment</a><br>ADK が必要なサイトシステムと導入すべき機能、USMT／WSUS／IIS／WDS／DHCP の依存、サイトシステムロール、セキュリティロールと権限対象、WDS の要件と DHCP 同居時のポート・回避策、<strong>サポートされるディスク構成（シンプルボリュームのみ）</strong></td></tr>
+<tr><td class="id">S-25</td><td>Features Removed or No Longer Developed in Windows Server</td><td>2025-09-24<br>（更新 2026-03-19）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-server/get-started/removed-deprecated-features-windows-server</a><br><strong>WDS の boot.wim 展開の部分的非推奨</strong>（Windows Server 2022 メディアは通知のみ／Windows 11 と将来の Server はブロック／PXE ブートとカスタム boot.wim は影響なし）、WSUS の開発終了、WMIC・VBScript の FOD 化と将来削除、Windows Server 2025 の PowerShell 2.0 削除</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.4 Windows Autopilot（S-26 〜 S-33）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-26</td><td>Windows Autopilot requirements</td><td>2025-07-08<br>（更新 2026-05-21）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/requirements" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/requirements</a><br>ソフトウェア（対応エディション・LTSC・IoT Enterprise の条件）、ネットワーク（80／443／123、各サービスの URL、TPM 構成証明の URL とファームウェア TPM の証明書取得、診断 28 日、プロキシの扱い）、ライセンス（7 系統）、構成（自動登録・参加権限・会社ブランド化）、<strong>ハイブリッド参加を推奨しない旨</strong></td></tr>
+<tr><td class="id">S-27</td><td>Configure Windows Autopilot profiles</td><td>2025-03-27<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/profiles" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/profiles</a><br><strong>1 テナント 350 プロファイル</strong>、Intune のみで作れるプロファイル種別、「すべての対象デバイスを Autopilot に変換」の 48 時間と削除の注意、展開モード、診断データ既定＝完全、プライバシー非表示と位置情報、ユーザーアカウント種別、事前プロビジョニング許可と 0x80180005、言語・キーボードとイーサネット要件、<strong>デバイス名 15 文字と %SERIAL%／%RAND:x%</strong>、割り当てと除外、競合時は最古、編集の反映条件、展開レポート 30 日</td></tr>
+<tr><td class="id">S-28</td><td>Manually Register Devices with Windows Autopilot</td><td>2025-04-11<br>（更新 2026-08-05）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/add-devices" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/add-devices</a><br><strong>CSV 最大 500 行・ANSI・Excel 禁止</strong>、ヘッダーと必須項目、割り当てユーザーの検証範囲、ハッシュ収集の 4 方法（ConfigMgr・PowerShell・診断ページは Windows 11 のみ・設定アプリ）、4K ハッシュ登録の位置づけ、必要な権限、OOBE 再起動と UserOOBE レジストリ、属性編集、完全削除の順序、登録エラー 5 種</td></tr>
+<tr><td class="id">S-29</td><td>Windows Autopilot for pre-provisioned deployment</td><td>2025-04-09<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/pre-provision" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/pre-provision</a><br>要件（TPM 2.0＋構成証明の物理デバイス・VM 非サポート・ESP 必須）、技術者フロー（Windows キー 5 回、QR コード、Reseal、成功画面の意味）、<strong>90 分待機・6 か月以内</strong>、コンプライアンスのリセット、デバイス ESP の再実行、再登録不可、アプリの適用範囲、Win32 と LOB の混在禁止、wlidsvc の注意</td></tr>
+<tr><td class="id">S-30</td><td>Windows Autopilot self-deploying mode</td><td>2024-09-13<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/self-deploying" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/self-deploying</a><br>Entra 参加のみ・ハイブリッド非サポート、<strong>TPM 2.0 必須・VM は 0x800705B4 で失敗</strong>、ESP の利用、プライマリユーザーが設定されないことの影響、キオスク／サイネージ用途、EAS ポリシーと自動サインオンの非互換、再登録不可、期待される利用者体験</td></tr>
+<tr><td class="id">S-31</td><td>Windows Autopilot for existing devices</td><td>2025-06-13<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/existing-devices" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/existing-devices</a><br>要件（ConfigMgr カレントブランチ・Intune ライセンス・Entra ID P1／P2・個人所有をブロックしない登録制限）、<strong>JSON はユーザードリブンのみ対応</strong>、JSON のプロパティ一覧とビットマップ、<strong>ASCII／ANSI と固定ファイル名</strong>、1 ファイル 1 プロファイル、タスクシーケンスの作成手順、ネットワーク設定タスクを入れない理由（Sysprep とドメイン参加）、ハイブリッド参加はドメイン参加プロファイルで「すべてのデバイス」へ、JSON 削除の既知問題と回避策、enrollmentProfileName</td></tr>
+<tr><td class="id">S-32</td><td>Windows Autopilot Reset</td><td>2025-08-13<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/windows-autopilot-reset" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/windows-autopilot-reset</a><br>保持される情報、ブロック動作、<strong>ハイブリッド参加と Surface Hub は非サポート・完全リセット後最大 24 時間</strong>、ローカルリセットの有効化ポリシーと CTRL+Win+R、リモートリセットの要件（Intune サービス管理者）、プライマリユーザーの扱いの差、WinRE 必須と 0x80070032</td></tr>
+<tr><td class="id">S-33</td><td>Windows Autopilot known issues</td><td>2026-09-08</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/known-issues" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/known-issues</a><br>ハイブリッド参加の事前プロビジョニング失敗（2026-09-01）、ODJ コネクタの gMSA 問題と SkipByoMsaPrivilegeCheck、0x80004005 の解消 KB、ローカル Autopilot Reset とネットワークアクセス拒否、OOBE 品質更新のタイムアウト、<strong>BitLocker 128 ビット問題</strong>、レポート 50 件・4 時間、キーボード自動構成、DFCI と 24H2 Pro、TPM 構成証明の個別問題、CA の除外と猶予期間、ADFS でのユーザー強制、管理者権限が付与されない条件、実時間クロック、<strong>PPKG と Autopilot の併用は非推奨</strong>、既存デバイス向け Autopilot の JSON 削除、VM 要件</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.5 Autopilot device preparation・Intune（S-34 〜 S-41）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-34</td><td>Overview of Windows Autopilot device preparation</td><td>2026-08-07<br>（更新 2026-08-27）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/device-preparation/overview</a><br>要件（24H2 以降／23H2・22H2＋KB5035942、<strong>Entra 参加のみ</strong>）、OEM 最適化イメージ前提の設計、登録時グループ化、ほぼリアルタイムのレポート、GCC High／DoD 対応と Windows 365 Flex 共有モードの非対応、既定で標準ユーザー、法人識別子が必要になる条件、デバイス関連付けの位置づけ、<strong>登録済みデバイスとの優先関係</strong></td></tr>
+<tr><td class="id">S-35</td><td>Windows Autopilot device preparation requirements</td><td>2025-06-11<br>（更新 2026-06-22）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/requirements" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/device-preparation/requirements</a><br>OS とビルド要件（Windows 365 のカスタムイメージ含む）、対応エディション、ネットワーク要件（展開サービスは login.live.com のみ）、<strong>OOBE 中のスマートカード／CBA 非サポート</strong>、ライセンス要件、構成要件、<strong>管理者に必要な Intune RBAC 権限一覧</strong></td></tr>
+<tr><td class="id">S-36</td><td>Windows Autopilot device preparation user-driven Microsoft Entra join - Step 6 - Create a Windows Autopilot device preparation policy</td><td>2026-08-25<br>（更新 2026-08-27）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy</a><br>構成設定の全項目、<strong>許容時間 15〜720 分（展開全体）</strong>、標準ユーザー時の Administrators 除去、<strong>アプリ最大 25・スクリプト最大 10</strong>、対応アプリ種別、System コンテキストの必要性、<strong>関連付け済みデバイス限定の設定</strong>、<strong>デバイス名最大 63 文字</strong>、ポリシー優先順位とデバイス割り当て優先</td></tr>
+<tr><td class="id">S-37</td><td>Overview of Windows Autopilot device association</td><td>2026-08-25<br>（更新 2026-08-27）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/autopilot/device-preparation/device-association/overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/autopilot/device-preparation/device-association/overview</a><br>UEFI へのテナント親和性マーカー、3 つのライフサイクル操作（事前関連付け・関連付け・解除）、効果 5 点（OOBE 簡素化・登録前命名・デバイス単位ポリシー・自動法人所有マーク・登録の安全性）、OOBE カスタマイズ項目、<strong>Intune からの解除は非サポート・Windows 365 は対象外</strong>、Pro でのアカウントページ非表示</td></tr>
+<tr><td class="id">S-38</td><td>Set up the Enrollment Status Page in the admin center - Microsoft Intune</td><td>2026-01-20<br>（更新 2026-07-01）</td><td>本文取得<br>（リダイレクト）</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/device-enrollment/windows/setup-status-page</a><br><strong>ESP プロファイル最大 51</strong>、<strong>タイムアウト既定 60 分</strong>、ブロックアプリ最大 100、品質更新設定の既定（新規＝はい／既存＝いいえ）と 20〜40 分・従量制課金・自動ログオンへの影響、対象外シナリオ（device preparation・技術者フロー・ユーザー対象プロファイル）、割り当てフィルターの制限、優先順位、追跡対象の 3 フェーズと詳細、<strong>LOB と Win32 の混在禁止</strong>、ハイブリッド参加は +40 分、既知の問題 11 件、更新リング・Autopatch との関係</td></tr>
+<tr><td class="id">S-39</td><td>Overview of enrollment restrictions - Microsoft Intune</td><td>2025-12-04<br>（更新 2026-04-16）</td><td>本文取得<br>（リダイレクト）</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/restrictions" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/device-enrollment/restrictions</a><br>制限の 2 種類、<strong>デバイス数制限 1〜15</strong>、「セキュリティ機能ではない」旨、<strong>登録制限はユーザードリブンのみに適用</strong>とその例外一覧、<strong>デバイス数制限が効かない Windows シナリオ</strong>、個人所有 Windows をブロックした場合に認可される／ブロックされる登録方法、フィルター反映の 15 分</td></tr>
+<tr><td class="id">S-40</td><td>Add corporate identifiers to Intune - Microsoft Intune</td><td>2025-04-11<br>（更新 2026-07-01）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/device-enrollment/add-corporate-identifiers" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/device-enrollment/add-corporate-identifiers</a><br>Windows は<strong>製造元・モデル・シリアル番号の 3 点セット</strong>、<strong>CSV 5,000 行または 5 MB</strong>、<strong>Windows は最大 10 CSV ファイル</strong>、対応 OS ビルド、<strong>登録時のみ適用</strong>、登録方法別の所有種別表、自動的に法人所有となる登録方法、所有種別変更時の 7 日、取得スクリプト、必要なロール</td></tr>
+<tr><td class="id">S-41</td><td>Win32 App Management in Microsoft Intune</td><td>2026-02-06<br>（更新 2026-07-01）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/intune/app-management/deployment/win32" target="_blank" rel="noopener">learn.microsoft.com/en-us/intune/app-management/deployment/win32</a><br><strong>アプリサイズ 30 GB</strong>、IME の 1 時間間隔、<strong>対話型インストールは非サポート</strong>、PowerShell スクリプトインストーラー 50 KB、<strong>Autopilot 中の Win32 と LOB 混在の失敗と device preparation では可</strong>、再起動猶予期間 1,440 分／最大 2 週間・カウントダウン 15 分・スヌーズ 240 分、登録解除時にアンインストールされない旨</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>2.6 セキュリティ・移行・更新・ライフサイクル（S-42 〜 S-51）</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr>
+<th style="width:58px">ID</th><th style="width:280px">原題</th><th style="width:100px">文書更新日</th><th style="width:96px">取得方法</th><th>URL／主な参照箇所</th>
+</tr></thead>
+<tbody>
+<tr><td class="id">S-42</td><td>BitLocker Overview</td><td>2026-08-24</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/</a><br>システム要件、<strong>TPM 2.0 は Legacy／CSM で非サポート・mbr2gpt の必要性</strong>、パーティション要件（350 MB・250 MB の空き）、デバイス暗号化の前提と<strong>24H2 での DMA・HSTI／Modern Standby 要件の削除</strong>、<strong>既定 XTS-AES 128 と ESP の活用</strong>、Entra／AD／MSA／ローカルアカウント別のクリアキー削除条件、msinfo32 での確認、PreventDeviceEncryption、無効化後は再有効化されない旨</td></tr>
+<tr><td class="id">S-43</td><td>Windows LAPS Overview: Manage Admin Passwords</td><td>2026-09-14<br>（更新 2026-09-16）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview</a><br>対応 OS（2023-04-11 更新以降）、<strong>自動アカウント管理は 24H2／Server 2025 以降</strong>、参加状態による<strong>バックアップ先の排他性</strong>、職場参加クライアント非サポート、<strong>ライセンス（AD は不要／Entra は Free 以上）</strong>、レガシー LAPS の非推奨と MSI ブロック、エミュレーションモードの前提と制約、Windows 10 の ESU 下での扱い</td></tr>
+<tr><td class="id">S-44</td><td>User State Migration Tool (USMT) overview</td><td>2025-03-27<br>（更新 2025-06-04）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/deployment/usmt/usmt-overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/deployment/usmt/usmt-overview</a><br>USMT の機能、ScanState／LoadState、移行ルール XML、オフライン移行（WinPE・Windows.old）、<strong>推奨されないシナリオ</strong>、少数台での代替（PCmover Express）、ADK からの導入</td></tr>
+<tr><td class="id">S-45</td><td>Windows Backup for Organizations Overview</td><td>2026-09-02</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/configuration/windows-backup/" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/configuration/windows-backup/</a><br><strong>名称変更（Windows 設定のバックアップと復元）</strong>、バックアップ／OOBE 復元／初回サインイン復元の各ビルド要件、<strong>26H2 以降の既定有効化</strong>、既定は無効（オプトイン）、<strong>8 日周期</strong>、ポリシー経路（GPO／CSP／Intune 登録時ポリシー）、GPO と CSP の併用禁止、<strong>無効にしてはならない前提ポリシー 5 件</strong>、CA と PRMFA の干渉とアプリ ID、提供外クラウド、Graph／PowerShell でのデータ操作、ESR の移管</td></tr>
+<tr><td class="id">S-46</td><td>Windows subscription activation</td><td>2026-07-15<br>（更新 2026-07-21）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/deployment/windows-subscription-activation" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/deployment/windows-subscription-activation</a><br>ステップアップの仕組み、要件（<strong>Entra 参加またはハイブリッド参加、ワークグループ・Entra 登録のみは非サポート</strong>）、約 30 日ごとの更新、<strong>1 ライセンス 5 台と 6 台目の挙動</strong>、バージョンアップには使えない旨、CA からの除外と KB5034848 以降の変更、Pro→Pro Education 変換時の非動作、ファームウェア埋め込みキーの OOBE 限定、GCC High／DoD 非対応、継承ライセンス認証</td></tr>
+<tr><td class="id">S-47</td><td>Configure Windows Update client policies</td><td>2025-09-26<br>（更新 2025-10-02）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb</a><br><strong>機能更新の延期 0〜365 日／品質更新 0〜35 日／一時停止は最大 35 日</strong>、一時停止状態のレジストリ値、ドライバー除外ポリシーの適用外、任意更新（AllowOptionalContent）の 4 値、一時的な企業向け機能制御、BranchReadinessLevel、旧版ポリシーの継承</td></tr>
+<tr><td class="id">S-48</td><td>Extended Security Updates (ESU) program for Windows 10</td><td>2025-11-17</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/whats-new/extended-security-updates" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/whats-new/extended-security-updates</a><br><strong>Windows 10 サポート終了 2025-10-14</strong>、<strong>ESU 対象は 22H2 のみ</strong>、<strong>1 年目 61 USD／台・毎年 2 倍・最大 3 年</strong>、年単位購入と累積性（1 年目は 2025 年 11 月開始）、最小 1 ライセンス、MAK の使用開始時期、追加費用なしで ESU が付く環境、ESU に含まれないもの</td></tr>
+<tr><td class="id">S-49</td><td>What's new in Windows 11, version 24H2 for IT pros</td><td>2026-07-15<br>（更新 2026-07-21）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-24h2" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-24h2</a><br>サービシング（Pro 24 か月／Enterprise 36 か月）、<strong>24H2 は完全な OS 入れ替え</strong>とアップグレード元要件、<strong>チェックポイント累積更新</strong>、SMB 署名の既定必須化、LSA 保護の自動有効化、<strong>LAPS の 24H2 改善（パスフレーズ・読みやすさ・イメージロールバック検出）</strong>、OOBE のドライバーインストール選択肢、24H2 で削除された機能</td></tr>
+<tr><td class="id">S-50</td><td>What's new in Windows 11, version 25H2 for IT pros</td><td>2025-10-03<br>（更新 2025-10-17）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-25h2" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/whats-new/whats-new-windows-11-version-25h2</a><br>サービシング期間、<strong>有効化パッケージによる提供</strong>、WSUS／ConfigMgr 経由は 2025-10-14 開始、一時的な企業向け機能制御の対象機能、<strong>インボックスアプリのポリシーベース削除</strong>、Windows Backup for Organizations の一般提供、クイックマシン回復、<strong>PowerShell 2.0 の削除と WMIC のアンインストール</strong></td></tr>
+<tr><td class="id">S-51</td><td>Windows Enterprise LTSC overview</td><td>2026-07-14<br>（更新 2026-07-21）</td><td>本文取得</td>
+<td><a href="https://learn.microsoft.com/en-us/windows/whats-new/ltsc/overview" target="_blank" rel="noopener">learn.microsoft.com/en-us/windows/whats-new/ltsc/overview</a><br>LTSC と GA チャネルの対応表（<strong>Windows 11 Enterprise LTSC 2024＝24H2、2024-10-01 提供開始</strong>）、含まれない要素（Edge・インボックスアプリ）、<strong>組織の大半の PC への展開は意図していない旨</strong>と外部ツールのレガシーサポートに関する注意</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>3. 更新時の確認手順</h2>
+<p>本書の値は変更されうる。四半期ごと、または次のいずれかの事象が起きたときに再確認することを推奨する。</p>
+<ol>
+  <li><strong>Windows の新しい機能更新が公開されたとき</strong>：S-49・S-50 に相当する「What's new」ページ、S-01（要件）、S-06（ADK）、S-23（ConfigMgr × ADK）を確認する。特に<strong>ADK の新版が ConfigMgr でサポートされるまで時間差がある</strong>ため、S-23 の表を先に見る。</li>
+  <li><strong>Autopilot／Intune のサービス更新があったとき</strong>：S-33（既知の問題）は更新頻度が高い。RSS 通知の利用が公式に案内されており、S-26 と S-33 の各ページに RSS リンクが掲載されている。</li>
+  <li><strong>ライフサイクルの節目</strong>：S-48（Windows 10 ESU）、S-51（LTSC）、および Microsoft Lifecycle の製品ページで、展開中バージョンのサービシング終了日を確認する。</li>
+  <li><strong>非推奨・削除機能の追加</strong>：S-22（ConfigMgr）、S-25（Windows Server）、および Windows クライアントの「Deprecated features」「Removed features」ページ。MDT のように<strong>予告なく即時提供終了となる事例がある</strong>ため、依存しているツールのページは定期的に見る。</li>
+  <li><strong>確認の記録方法</strong>：第II編のパラメータ ID を設計書の根拠欄に記載し、本別冊の URL で一次情報まで遡れる状態を保つ。値が変わっていた場合は第II編を改訂し、本書の版番号を上げる。</li>
+</ol>
+
+<h2>4. 本書で扱わなかった領域</h2>
+<ul>
+  <li><strong>OEM 各社の工場出荷カスタマイズ</strong>：HP／Dell／Lenovo／富士通／NEC／Panasonic などのイメージ投入サービス、Microsoft パートナーセンターを経由した OEM 登録の実務手続き、CSP パートナー経由の Autopilot 登録（PKID・tuple による登録）。</li>
+  <li><strong>サードパーティー製キッティングツール</strong>：資産管理ツール連携、ゴールドイメージ配布アプライアンス、クローニング製品。</li>
+  <li><strong>Windows Server のキッティング</strong>：本書はクライアント OS を対象とし、Windows Server は WDS・WSUS など展開基盤の観点でのみ言及した。</li>
+  <li><strong>Windows 365／Azure Virtual Desktop のイメージ運用</strong>：Autopilot device preparation の自動モードとして言及した範囲を除く。</li>
+  <li><strong>専用デバイス</strong>：HoloLens 2、Surface Hub、Microsoft Teams Rooms、Windows IoT Enterprise の個別要件。</li>
+  <li><strong>日本語環境固有の既定値</strong>：既定入力プロファイル（IME）、キーボード識別子、既定タイムゾーンの一覧。第I編第8章で言語パックの追加順序という一般論のみを扱った。Microsoft Learn の「Default input profiles (input locales)」「Keyboard identifiers and input method editors (IME)」「Default time zones」を参照する必要がある。</li>
+  <li><strong>ライセンス価格</strong>：Windows 10 ESU の商用価格（61 USD／台・1 年目）を除き、Windows・Microsoft 365・Intune の価格は扱っていない。</li>
+  <li><strong>物理作業の標準化</strong>：開梱・ラベル貼付・梱包・配送、什器や充電環境、作業者の人員計画。</li>
+</ul>
+
+<footer>
+<p>Windows OS 端末キッティング方式 出典一覧表（WKT-SRC-2026-01 v1.0）／作成日・参照日 2026-09-19。<br>
+全 51 件の出典はすべて Microsoft Learn の公開ページである。各ページの「文書更新日」は取得時点のメタデータ（<code>ms.date</code> および <code>updated_at</code>）に基づく。</p>
+</footer>
+
+</div>
+</body>
+</html>

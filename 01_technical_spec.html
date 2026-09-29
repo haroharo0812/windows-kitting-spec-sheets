@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第I編 技術仕様書 — Windows OS 端末キッティング方式</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="doc">
+
+<nav class="nav">
+  <a href="index.html">表紙・構成</a>
+  <a href="01_technical_spec.html" class="current">第I編 技術仕様書</a>
+  <a href="02_parameter_sheet.html">第II編 パラメータシート</a>
+  <a href="03_source_list.html">別冊 出典一覧表</a>
+</nav>
+
+<div class="docmeta">
+  <p class="kicker">DOCUMENT I / TECHNICAL SPECIFICATION</p>
+  <h1>Windows OS 端末（パソコン）<br>キッティング方式 技術仕様書</h1>
+  <table>
+    <tr><th>文書番号</th><td>WKT-SPEC-2026-01（v1.0）</td></tr>
+    <tr><th>作成日</th><td>2026-09-19</td></tr>
+    <tr><th>対象</th><td>Windows 11（22H2〜25H2、Enterprise LTSC 2024 を含む）／Windows 10（22H2・サポート終了後の扱いを含む）の企業向けキッティング。イメージ方式（WIM／FFU）、応答ファイル、プロビジョニングパッケージ、Configuration Manager OSD、Windows Autopilot、Autopilot device preparation、および前提となるハードウェア要件・セキュリティ初期設定・データ移行・更新の組み込み。</td></tr>
+    <tr><th>対応文書</th><td>第II編 パラメータシート（WKT-PARAM-2026-01）／別冊 出典一覧表（WKT-SRC-2026-01）</td></tr>
+    <tr><th>出典方針</th><td>Microsoft 公式ドキュメント（Microsoft Learn）のみ。参照日はすべて 2026-09-19。公式に記載を確認できなかった値は <span class="tag dt">未確認</span> と明示する。</td></tr>
+  </table>
+</div>
+
+<div class="toc">
+<h2>目次</h2>
+<ol>
+  <li><a href="#c1">本書の位置づけと読み方</a></li>
+  <li><a href="#c2">キッティングの工程モデルと用語</a></li>
+  <li><a href="#c3">キッティング方式の全体分類と選択基準</a></li>
+  <li><a href="#c4">前提要件（ハードウェア・ファームウェア・プロセッサ）</a></li>
+  <li><a href="#c5">ディスク・パーティション構成</a></li>
+  <li><a href="#c6">Windows ADK と WinPE</a></li>
+  <li><a href="#c7">イメージ形式と DISM（WIM／ESD／FFU／VHDX）</a></li>
+  <li><a href="#c8">参照イメージの作成順序と Sysprep</a></li>
+  <li><a href="#c9">応答ファイル（unattend.xml）と構成パス</a></li>
+  <li><a href="#c10">Windows セットアップの自動化（setup.exe・Setupconfig.ini）</a></li>
+  <li><a href="#c11">プロビジョニングパッケージ（WCD・PPKG・一括登録）</a></li>
+  <li><a href="#c12">Microsoft Deployment Toolkit（MDT）— 提供終了</a></li>
+  <li><a href="#c13">Configuration Manager OSD</a></li>
+  <li><a href="#c14">Windows 展開サービス（WDS）と PXE の現状</a></li>
+  <li><a href="#c15">Windows Autopilot（従来型）の全シナリオ</a></li>
+  <li><a href="#c16">Autopilot device preparation とデバイス関連付け</a></li>
+  <li><a href="#c17">Intune 登録と登録ステータスページ（ESP）</a></li>
+  <li><a href="#c18">参加方式（Entra 参加・ハイブリッド参加・ドメイン参加）</a></li>
+  <li><a href="#c19">アプリケーションとドライバーの配布</a></li>
+  <li><a href="#c20">セキュリティ初期設定（BitLocker・LAPS・ライセンス昇格）</a></li>
+  <li><a href="#c21">ユーザー環境の移行（USMT・Windows Backup for Organizations）</a></li>
+  <li><a href="#c22">命名規則・資産管理・受入検査</a></li>
+  <li><a href="#c23">更新の組み込みとライフサイクル</a></li>
+  <li><a href="#c24">時間軸で管理すべき確定事項（2025〜2028）</a></li>
+  <li><a href="#c25">制約事項・未確認事項</a></li>
+</ol>
+</div>
+
+<h2 id="c1">第1章　本書の位置づけと読み方</h2>
+
+<h3>1.1 目的</h3>
+<p>本書は、企業が Windows OS 端末（パソコン）を業務利用可能な状態に仕上げる作業、いわゆる<strong>キッティング</strong>について、採用しうる方式のすべてと、その方式ごとの仕様・制約・前提条件を、設計判断に使える粒度で整理した技術仕様書である。第II編のパラメータシートが「値」を、本書が「その値が何を意味し、どの工程に効くか」を担当する。章末に対応するパラメータ区分 ID を示す。</p>
+
+<h3>1.2 記載の原則</h3>
+<ul>
+  <li>数値・仕様はすべて Microsoft 公式ドキュメント（Microsoft Learn）に記載された内容を採用し、出典 ID（<code>S-01</code> 形式）を第II編および別冊に記す。</li>
+  <li>公式ドキュメントで原文を確認できなかった値は <span class="tag dt">未確認</span> と明示する。推定値を既定値として記載しない。</li>
+  <li>「既定値」と「設定可能範囲」を区別する。設定変更できない値には <span class="tag dt">変更不可</span> を付す。</li>
+  <li>製品名は 2026-09 時点の名称に統一する（Microsoft Entra ID、Microsoft Intune、Microsoft Configuration Manager、Windows Update クライアントポリシー）。旧名称は初出時のみ併記する。</li>
+  <li>既に提供終了・非推奨となった方式（MDT、WDS の boot.wim 展開など）も、現場に残存しているため<strong>意図的に収録し、終了状況を明記する</strong>。</li>
+</ul>
+
+<h3>1.3 対象外</h3>
+<p>Windows Server のキッティング（本書はクライアント OS を対象とし、Windows Server 2025 の変更点は WDS など展開機能の観点でのみ言及する）、macOS／iOS／Android のキッティング、Windows 365 Cloud PC および Azure Virtual Desktop のイメージ運用（Autopilot device preparation の自動モードとして言及する範囲を除く）、HoloLens・Surface Hub・Teams Rooms 専用機、Windows IoT Enterprise、サードパーティー製キッティングツール、物理的な作業手順（開梱・ラベル貼付・梱包）の作業標準書は対象外とする。</p>
+
+<h2 id="c2">第2章　キッティングの工程モデルと用語</h2>
+
+<h3>2.1 工程モデル</h3>
+<p>本書ではキッティングを次の 9 工程に分解して扱う。方式選択とは、このうちどの工程を「誰が・どこで・いつ」実施するかの割り当てを決めることである。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:52px">工程</th><th style="width:170px">名称</th><th>内容</th><th style="width:150px">主に関係する章</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>調達・受入</td><td>機種選定、ハードウェア要件の適合確認、シリアル番号・ハードウェアハッシュの収集</td><td>第4章／第15章</td></tr>
+<tr><td class="num">2</td><td>ファームウェア設定</td><td>UEFI／セキュアブート／TPM 2.0 の有効化、起動順序、BIOS パスワード、DFCI による遠隔制御</td><td>第4章</td></tr>
+<tr><td class="num">3</td><td>OS 展開</td><td>ディスク初期化・パーティション作成、OS イメージの適用または OEM 出荷イメージの利用</td><td>第5〜10章／第13章</td></tr>
+<tr><td class="num">4</td><td>ID・管理への登録</td><td>Entra 参加／ハイブリッド参加／ドメイン参加、MDM 登録</td><td>第15〜18章</td></tr>
+<tr><td class="num">5</td><td>構成適用</td><td>ポリシー、証明書、Wi-Fi／VPN、言語・地域、コンピューター名</td><td>第9章／第17章／第22章</td></tr>
+<tr><td class="num">6</td><td>アプリ・ドライバー配布</td><td>業務アプリ、Microsoft 365 Apps、ドライバー、フォント</td><td>第19章</td></tr>
+<tr><td class="num">7</td><td>セキュリティ初期設定</td><td>ディスク暗号化、ローカル管理者パスワード、エディション昇格、ベースライン</td><td>第20章</td></tr>
+<tr><td class="num">8</td><td>データ移行</td><td>旧端末からのユーザープロファイル・設定・ファイルの移行</td><td>第21章</td></tr>
+<tr><td class="num">9</td><td>検査・出荷</td><td>設定値の検証、資産台帳への登録、ラベル、初期パスワード通知</td><td>第22章</td></tr>
+</tbody>
+</table>
+
+<h3>2.2 用語</h3>
+<ul>
+  <li><strong>参照イメージ（マスターイメージ）</strong>：展開元となるカスタマイズ済み Windows イメージ。Sysprep で一般化した状態で保管する。</li>
+  <li><strong>一般化（generalize）</strong>：コンピューター固有情報（SID、インストール済みデバイス構成など）を除去し、別のコンピューターへ再利用できる状態にする処理。</li>
+  <li><strong>OEM 最適化イメージ</strong>：メーカーが工場出荷時に投入した Windows。Autopilot／Autopilot device preparation はこれを再イメージせず「業務利用可能な状態」へ変換する前提で設計されている（<code>S-34</code>）。</li>
+  <li><strong>ゼロタッチ／ライトタッチ</strong>：作業者の介在がない／最小限で済む展開。Autopilot の自己展開モードと事前プロビジョニングが代表例。</li>
+  <li><strong>技術者フロー／ユーザーフロー</strong>：事前プロビジョニング（旧ホワイトグローブ）における、情報システム部門またはパートナー側の作業と、利用者側の作業の 2 段構成（<code>S-29</code>）。</li>
+  <li><strong>ESP（登録ステータスページ）</strong>：プロビジョニング完了までデスクトップへの到達を保留する画面。Autopilot の成否を左右する中核設定（<code>S-38</code>）。</li>
+</ul>
+
+<p class="tag">対応パラメータ区分：全区分</p>
+
+<h2 id="c3">第3章　キッティング方式の全体分類と選択基準</h2>
+
+<h3>3.1 方式一覧</h3>
+<p>2026-09 時点で Microsoft が提供・サポートしている方式と、提供終了済みの方式を一覧化する。「支援状況」は Microsoft のサポート表明に基づく。</p>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:44px">#</th><th style="width:210px">方式</th><th style="width:96px">支援状況</th><th>概要と主な制約</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>ディスク複製（Sysprep なし）</td><td><span class="tag na">非サポート</span></td><td>Sysprep <code>/generalize</code> を実行せずに Windows イメージを別のコンピューターへ移動・コピーする行為は<strong>サポートされない</strong>と明記されている。ハードウェア構成が同一でも同じ（<code>S-11</code>）。</td></tr>
+<tr><td class="num">2</td><td>WIM イメージ方式（Sysprep＋DISM）</td><td><span class="tag ok">サポート</span></td><td>参照 PC を作成し <code>sysprep /generalize</code> 後に <code>DISM /Capture-Image</code> でキャプチャ、WinPE から <code>/Apply-Image</code> で展開。ファイル単位のため機種差に強いが、パーティション再構成は別途スクリプトが必要（<code>S-08</code>／<code>S-17</code>）。</td></tr>
+<tr><td class="num">3</td><td>FFU イメージ方式</td><td><span class="tag ok">サポート</span></td><td>物理ディスク全体をセクター単位で取得・適用。展開が速いがファイルサイズは大きい。暗号化ディスク・VSS 有効ディスク・MBR ディスクは取得不可。最適化（<code>/Optimize-FFU</code>）しない場合、適用先ディスクは取得元と同容量以上が必要（<code>S-09</code>）。</td></tr>
+<tr><td class="num">4</td><td>無人インストール（応答ファイル）</td><td><span class="tag ok">サポート</span></td><td>製品メディア＋<code>Autounattend.xml</code>。参照イメージを持たずに毎回クリーンインストールする方式。7 つの構成パスで設定を適用（<code>S-13</code>／<code>S-14</code>）。</td></tr>
+<tr><td class="num">5</td><td>プロビジョニングパッケージ（PPKG）</td><td><span class="tag ok">サポート</span></td><td>再イメージせずに構成のみを適用。数十台〜数百台規模の中小企業向けと位置づけられている。Entra ID への一括参加（一括トークン）が可能。<strong>Autopilot との併用は非推奨</strong>（<code>S-18</code>／<code>S-19</code>／<code>S-33</code>）。</td></tr>
+<tr><td class="num">6</td><td>Microsoft Deployment Toolkit（MDT）</td><td><span class="tag na">提供終了</span></td><td>2026-01-06 に即時提供終了が公表。更新・修正・サポートは提供されない。Configuration Manager との統合および単体利用の<strong>いずれもサポート対象外</strong>（<code>S-20</code>／<code>S-21</code>／<code>S-22</code>）。</td></tr>
+<tr><td class="num">7</td><td>Configuration Manager OSD</td><td><span class="tag ok">サポート</span></td><td>オンプレミス基盤を持つ組織向けに<strong>完全にサポートされる選択肢</strong>として明示。タスクシーケンスで工程 3〜8 を自動化。ADK・WinPE・DHCP／PXE などの外部依存がある（<code>S-21</code>／<code>S-23</code>／<code>S-24</code>）。</td></tr>
+<tr><td class="num">8</td><td>Windows Autopilot（従来型）</td><td><span class="tag ok">サポート</span></td><td>OEM 出荷イメージのまま OOBE でテナントへ参加させる方式。ユーザードリブン／自己展開／事前プロビジョニング／既存デバイス／Autopilot Reset の 5 系統（<code>S-26</code>〜<code>S-32</code>）。</td></tr>
+<tr><td class="num">9</td><td>Autopilot device preparation</td><td><span class="tag ok">サポート</span></td><td>Autopilot の改良版プロファイル体験。<strong>Microsoft Entra 参加のみ</strong>対応。登録時グループ化によりアプリ・スクリプトを即時配信。ESP を使用しない（<code>S-34</code>〜<code>S-36</code>）。</td></tr>
+<tr><td class="num">10</td><td>デバイス関連付け（device association）</td><td><span class="tag ok">サポート</span></td><td>UEFI にテナント親和性マーカーを書き込み、登録前に端末とテナントを結び付ける。device preparation の OOBE カスタマイズとデバイス単位のポリシー適用を解放する（<code>S-37</code>）。</td></tr>
+<tr><td class="num">11</td><td>WDS による boot.wim 展開</td><td><span class="tag na">部分廃止</span></td><td>インストールメディアの <code>boot.wim</code> に依存する OS 展開機能は部分的に非推奨。<strong>Windows 11 のワークフローはブロックされる</strong>。PXE ブート自体とカスタム boot.wim は影響を受けない（<code>S-25</code>）。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="warn">
+<p><strong>方式選択における最重要の確定事項</strong>：Microsoft は MDT の代替として「クラウド前提なら Windows Autopilot、オンプレミス基盤と既存の Configuration Manager 環境があるなら OSD」という二択を明示しており、<strong>MDT から他ツールへの直接的なインプレース移行パスは存在しない</strong>（<code>S-21</code>）。MDT 由来のタスクシーケンスステップと MDT 統合は、タスクシーケンスの破損と変更失敗を避けるため削除するよう求められている（<code>S-22</code>）。</p>
+</div>
+
+<h3>3.2 選択基準</h3>
+<table class="tbl">
+<thead><tr><th style="width:190px">判断軸</th><th>方式の帰結</th></tr></thead>
+<tbody>
+<tr><td>参加方式がハイブリッド</td><td>Autopilot device preparation は使えない（Entra 参加のみ）。従来型 Autopilot のユーザードリブン／事前プロビジョニング、または ConfigMgr OSD を選ぶ（<code>S-34</code>）。</td></tr>
+<tr><td>端末に利用者を紐づけない（共用・キオスク）</td><td>自己展開モード。TPM 2.0 と デバイス構成証明が必須で、仮想マシンでは動作しない（<code>S-30</code>）。</td></tr>
+<tr><td>利用者に渡す前に構成を終わらせたい</td><td>事前プロビジョニング（技術者フロー）。物理端末・TPM 2.0・ESP プロファイルの割り当てが必須（<code>S-29</code>）。</td></tr>
+<tr><td>独自イメージ（特殊アプリの事前組込み）が必須</td><td>WIM／FFU＋ConfigMgr OSD、または無人インストール。Autopilot 系は OEM イメージ前提のため相性が悪い。</td></tr>
+<tr><td>ネットワークが細い・閉域</td><td>FFU＋ローカルメディア、または ConfigMgr の配布ポイント。Autopilot はインターネット接続が前提（<code>S-26</code>）。</td></tr>
+<tr><td>台数が数十〜数百台で MDM 基盤がない</td><td>プロビジョニングパッケージ（<code>S-18</code>）。</td></tr>
+<tr><td>Win32 アプリと LOB（MSI）アプリを同一端末に配る</td><td>Autopilot device preparation。従来型 Autopilot の ESP では TrustedInstaller の競合で失敗する（<code>S-38</code>／<code>S-41</code>）。</td></tr>
+<tr><td>既存 Windows 10 端末を Windows 11 へ入れ替える</td><td>Windows Autopilot for existing devices（ConfigMgr タスクシーケンス）＋ユーザードリブンプロファイル。自己展開／事前プロビジョニングのプロファイルは JSON ファイルでは使えない（<code>S-31</code>）。</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 方式の併用に関する注意</h3>
+<ul>
+  <li><strong>PPKG と Autopilot の併用は推奨されない</strong>。とくに参加・登録・デバイス名の情報を含む PPKG は問題を起こす（<code>S-33</code>）。</li>
+  <li>端末が Autopilot デバイスとして登録済みで、かつ device preparation の対象でもある場合、<strong>関連付け状態で優先順位が決まる</strong>。未関連付けなら Autopilot プロファイルが優先、関連付け済みなら device preparation が動く（<code>S-34</code>／<code>S-36</code>）。</li>
+  <li>Autopilot for existing devices では、端末が既に Autopilot 登録済みかつプロファイル割り当て済みなら、<strong>オンラインの割り当てプロファイルが JSON ファイルより優先される</strong>（<code>S-31</code>）。</li>
+</ul>
+
+<p class="tag">対応パラメータ区分：IMG / SYS / PPG / MDT / SCC / WDS / APT / ADP</p>
+
+<h2 id="c4">第4章　前提要件（ハードウェア・ファームウェア・プロセッサ）</h2>
+
+<h3>4.1 Windows 11 の最小ハードウェア要件</h3>
+<p>Windows 11 のインストール／アップグレードには次の要件を満たす必要がある（<code>S-01</code>）。キッティング設計では、これを「調達仕様」と「受入検査項目」の両方に落とし込む。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:170px">項目</th><th>要件</th></tr></thead>
+<tbody>
+<tr><td>プロセッサ</td><td>1 GHz 以上、2 コア以上、互換性のある 64 ビットプロセッサまたは SoC</td></tr>
+<tr><td>メモリ</td><td>4 GB 以上</td></tr>
+<tr><td>ストレージ</td><td>64 GB 以上の利用可能ディスク領域（更新や機能有効化のため、時間の経過とともにより多くの容量が必要になる場合がある旨が注記されている）</td></tr>
+<tr><td>グラフィックス</td><td>DirectX 12 以降に対応、WDDM 2.0 ドライバー</td></tr>
+<tr><td>ファームウェア</td><td>UEFI、セキュアブート対応</td></tr>
+<tr><td>TPM</td><td>TPM バージョン 2.0</td></tr>
+<tr><td>ディスプレイ</td><td>高解像度（720p）、9 インチ以上、8 ビット／カラーチャネル</td></tr>
+<tr><td>インターネット接続</td><td>更新および一部機能のダウンロード・利用に必要。<strong>Home エディションは初回セットアップ完了にインターネット接続と Microsoft アカウントが必須</strong></td></tr>
+</tbody>
+</table>
+
+<p>Windows 10 から直接アップグレードする場合は、<strong>Windows 10 バージョン 2004 以降</strong>であり、かつ<strong>2021 年 9 月 14 日のセキュリティ更新以降</strong>が適用済みである必要がある（<code>S-01</code>）。</p>
+
+<h3>4.2 仮想マシンでの要件</h3>
+<p>検証環境をキッティング設計の一部として構築する場合、Windows 11 の VM は<strong>第 2 世代</strong>であること、セキュアブート対応と仮想 TPM 有効、メモリ 4 GB 以上、仮想プロセッサ 2 個以上が必要である。<strong>既存の第 1 世代 VM から Windows 11 へのインプレースアップグレードは不可能</strong>と明記されている（<code>S-01</code>）。</p>
+<div class="note">
+<p><strong>検証環境の落とし穴</strong>：Autopilot の自己展開モードと事前プロビジョニングは TPM デバイス構成証明を要求するため、<strong>Hyper-V の仮想 TPM を含め仮想マシンでは動作しない</strong>。自己展開モードを VM で試すと <code>0x800705B4</code> のタイムアウトで失敗する（<code>S-29</code>／<code>S-30</code>）。また VM で Autopilot を試す際は<strong>最低 2 プロセッサ・4 GB メモリ</strong>が必要で、これを満たさないと「Preparing your device for mobile management」で停止する（<code>S-33</code>）。</p>
+</div>
+
+<h3>4.3 プロセッサの適合</h3>
+<p>Microsoft は OEM／ODM 向けに、Windows 11 の各バージョンで新規デバイスに使用できるプロセッサの一覧を公開している。この一覧は「サポートされるプロセッサ世代の最低ラインと、公開時点までの最新プロセッサ」を表し、<strong>同じ設計原則を満たす後続世代は一覧に明示されていなくてもサポート対象として扱われる</strong>。一覧の更新は Windows の各一般提供時点で行われる（<code>S-04</code>）。</p>
+<p>デバイス単体の Windows 11 適格性判定には PC Health Check アプリを、特定デバイスで利用可能な OS の確認には OEM への照会を使う、という切り分けが公式に示されている（<code>S-02</code>）。</p>
+<div class="warn">
+<p><strong>未確認事項</strong>：Windows 11 バージョン 24H2 が POPCNT および SSE4.2 命令セットを必須とする、という内容について、本調査では Microsoft Learn 上の該当記述の原文を確認できなかった。本書および第II編では <span class="tag dt">未確認</span> として扱う。旧世代 CPU を含む在庫端末を 24H2／25H2 へ上げる計画がある場合は、事前に検証機で実機確認することを推奨する。</p>
+</div>
+
+<h3>4.4 ファームウェア設定と DFCI</h3>
+<p>TPM 2.0 は BIOS の Legacy モードおよび CSM モードではサポートされない。TPM 2.0 搭載デバイスは<strong>BIOS モードをネイティブ UEFI のみに設定</strong>し、Legacy／CSM を無効化する必要がある（<code>S-42</code>）。Legacy モードで OS をインストールした後に UEFI へ変更すると起動しなくなるため、変更前に <code>mbr2gpt.exe</code> を使用する（<code>S-42</code>）。</p>
+<p>DFCI（Device Firmware Configuration Interface）による UEFI 設定の遠隔管理については、<strong>Windows 11 バージョン 24H2 の Professional エディションでは OOBE 中に DFCI を構成できない</strong>既知の問題がある。既にプロビジョニング済みの端末は KB5046740 以降の適用と再起動で自動的に DFCI へ登録される。OOBE 中に DFCI が必要な場合は、OOBE 内で Enterprise エディションへ昇格させてから同期・再起動する手順が示されている（<code>S-33</code>）。</p>
+
+<p class="tag">対応パラメータ区分：HWR</p>
+
+<h2 id="c5">第5章　ディスク・パーティション構成</h2>
+
+<h3>5.1 UEFI／GPT の標準レイアウト</h3>
+<p>UEFI ベースの端末へ Windows を展開する場合、Windows パーティションを含むディスクは <strong>GPT</strong> でフォーマットしなければならない。既定のパーティションレイアウトは<strong>システム（ESP）→ MSR → Windows → 回復</strong>の順である（<code>S-05</code>）。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:160px">パーティション</th><th style="width:210px">サイズ・形式</th><th>要件</th></tr></thead>
+<tbody>
+<tr><td>EFI システム（ESP）</td><td>512 ネイティブ／512e：最小 200 MB<br>4K ネイティブ：最小 300 MB<br>FAT32</td><td>デバイスはこのパーティションから起動する。OS が管理するため、Windows RE ツールを含む他のファイルを置いてはならない。</td></tr>
+<tr><td>Microsoft 予約（MSR）</td><td>16 MB</td><td>パーティション ID を持たず、ユーザーデータを格納できない。各 GPT ディスクに追加する。</td></tr>
+<tr><td>その他のユーティリティ</td><td>—</td><td>Windows が管理しないユーティリティパーティションは、Windows／データ／回復イメージのパーティションより<strong>前</strong>に置く。GPT 属性 <code>GPT_ATTRIBUTE_PLATFORM_REQUIRED</code> でエクスプローラーに表示させない。</td></tr>
+<tr><td>Windows</td><td>64 ビット：20 GB 以上<br>32 ビット：16 GB 以上<br>NTFS</td><td>OOBE 完了および自動メンテナンス完了後に <strong>16 GB の空き</strong>が必要。</td></tr>
+<tr><td>回復（Windows RE）</td><td>後述の計算式</td><td>Type ID <code>DE94BBA4-06D1-4D40-A16A-BFD50179D6AC</code>。Windows パーティションと分離し、<strong>Windows パーティションの直後</strong>に配置する。</td></tr>
+<tr><td>データ</td><td>—</td><td>推奨レイアウトには含まれない。必要な場合は Windows RE パーティションより<strong>後ろ</strong>に置く。</td></tr>
+</tbody>
+</table>
+
+<p>GPT ディスクは最大 128 パーティションを持つことができ、各パーティションは最大 18 エクサバイトである（<code>S-05</code>）。</p>
+
+<h3>5.2 回復パーティションのサイズ算定</h3>
+<p>回復パーティションの最小サイズは、次の 3 つの値の合計で求める（<code>S-05</code>）。</p>
+<ol>
+  <li>展開する Windows OS イメージ内 <code>\Windows\System32\Recovery\winre.wim</code> のファイルサイズ</li>
+  <li>WinRE イメージに加えるカスタマイズ（追加言語、ドライバー、カスタムツール）の合計サイズ</li>
+  <li>WinRE の保守に Windows が必要とする<strong>追加 250 MB の空き領域</strong></li>
+</ol>
+<p>加えて、ベアメタル回復の起動問題を避けるため、カスタム DiskPart スクリプトでパーティションを作る場合の<strong>推奨最小サイズは 990 MB（空き 250 MB 以上）</strong>と明記されている（<code>S-05</code>）。OEM 向けラボでは WinRE.wim の最終サイズに応じた空き容量の目安（500 MB 未満なら 50 MB、450〜680 MB なら 320 MB、680 MB 超なら 1,024 MB）も示されている（<code>S-17</code>）。</p>
+<div class="note">
+<p><strong>設計上の要点</strong>：回復パーティションは Windows パーティションの直後に置く必要がある。これは将来の更新でより大きな回復イメージが必要になった際に、Windows を縮小して回復パーティションを拡張できるようにするための配置要件である（<code>S-05</code>）。データパーティションを Windows と回復の間に挟むと、この拡張が事実上不可能になる。<code>setup.exe /ResizeRecoveryPartition Disable</code> を指定すると、インストール時に Windows RE ツールパーティションのサイズ変更も新規作成も行われない（<code>S-15</code>）。</p>
+</div>
+
+<h3>5.3 BitLocker のためのパーティション要件</h3>
+<p>BitLocker はハードディスクが最低 2 ドライブに分割されていることを要求する。システムドライブは<strong>暗号化されていない</strong>こと、OS ドライブと異なること、UEFI ファームウェアでは FAT32（BIOS では NTFS）であること、<strong>約 350 MB のサイズで、BitLocker 有効化後に約 250 MB の空きがあること</strong>が推奨されている。新しいデバイスに Windows をインストールすると、これらのパーティションは自動的に作成される（<code>S-42</code>）。</p>
+
+<h3>5.4 ConfigMgr OSD がサポートするディスク構成</h3>
+<p>Configuration Manager は<strong>シンプルボリュームで構成されたコンピューターからのみ</strong>OS イメージのキャプチャをサポートする。ベーシックディスク→ベーシックディスク、ダイナミックディスク上のシンプルボリューム→同構成の組み合わせのみサポートされ、スパンボリューム・ストライプ（RAID 0）・ミラー（RAID 1）・パリティ（RAID 5）はサポートされない。参照ディスクがベーシックディスクの場合、ダイナミックディスクの展開先へ適用することはできない（<code>S-24</code>）。</p>
+<p>また WinPE はダイナミックディスクをサポートするが、<strong>Windows セットアップはサポートしない</strong>。WinPE で作成したダイナミックディスクへ Windows をインストールすると、そのダイナミックディスクは Windows 側で利用できない（<code>S-07</code>）。</p>
+
+<p class="tag">対応パラメータ区分：DSK</p>
+
+<h2 id="c6">第6章　Windows ADK と WinPE</h2>
+
+<h3>6.1 ADK の版とサポート対象</h3>
+<p>Windows ADK は、大規模展開のための Windows イメージのカスタマイズと、システム品質・性能の評価を行うツール群である。<strong>WinPE は ADK とは別のダウンロード（アドオン）</strong>であり、ADK のインストール後に個別に導入する（<code>S-06</code>）。Windows 10 バージョン 1809 より前は WinPE が ADK に含まれていた。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:230px">ADK 版</th><th>サポートする OS リリース</th></tr></thead>
+<tbody>
+<tr><td>10.1.26100.2454（2024 年 12 月）<br>＋最新 ADK パッチ</td><td>Windows 11 バージョン 25H2、24H2、およびサポートされるすべての旧 Windows 10／11、Windows Server 2025、Windows Server 2022</td></tr>
+<tr><td>10.1.28000.1（2025 年 11 月）</td><td>Windows 11 バージョン 26H1 Arm64</td></tr>
+<tr><td>10.1.25398.1（2025 年 1 月再公開）</td><td>Windows 11 バージョン 23H2 およびサポートされるすべての旧 Windows 10／11、Windows Server 2022</td></tr>
+<tr><td>Windows 10 バージョン 2004 用</td><td>Windows 10 バージョン 2004 以降の Windows 10。<strong>32 ビット WinPE の最終提供版</strong></td></tr>
+</tbody>
+</table>
+
+<div class="warn">
+<p><strong>ADK に関する確定した注意事項</strong></p>
+<ol style="margin-bottom:0">
+  <li><strong>CVE-2026-25166</strong>（Windows システムイメージマネージャー＝WSIM の脆弱性）に対処する ADK パッチ（KB5079391 または KB5079489 以降）の適用が求められている。すべての ADK 利用者に最新 ADK への更新とパッチ適用が強く推奨される（<code>S-06</code>）。</li>
+  <li><strong>32 ビット版 WinPE は Windows 11 バージョン 22H2 用 ADK 以降の WinPE アドオンに含まれない</strong>。最終サポート版は Windows 10 バージョン 2004 用 WinPE アドオンで、これで Windows 11 を展開することはできない（<code>S-06</code>／<code>S-23</code>）。</li>
+  <li>ADK 10.1.26100.1（2024 年 5 月）以降のブートイメージには<strong>BlackLotus UEFI ブートキット脆弱性の修正が適用済み</strong>である。それより前の ADK のブートイメージを使う場合は手動で適用が必要（<code>S-23</code>）。</li>
+  <li>混在環境では「環境内で最新の OS に合わせた ADK」を使う。USMT・WSIM・評価キットは<strong>使用対象 OS に一致する ADK の版</strong>を使う（<code>S-06</code>）。</li>
+</ol>
+</div>
+
+<h3>6.2 WinPE の仕様と制限</h3>
+<p>WinPE は Windows のインストール・展開・修復に用いる小規模 OS である。ハードウェア要件は Windows と同じだが、ハードディスクは不要でメモリのみで動作でき、<strong>基本版は 512 MB のメモリで動作する</strong>（ドライバー・パッケージ・アプリを追加すればより多く必要）。メモリから直接起動（RAM ディスクブート）するには、WinPE の WIM イメージ全体を保持できる連続した物理メモリ領域が必要である（<code>S-07</code>）。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:230px">制限事項</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>連続使用時間</td><td>一定時間の連続使用後、シェルの実行を停止して自動再起動する。<strong>この時間は構成変更できない</strong>。Windows 10 バージョン 1709 以前は 72 時間、<strong>1803 以降は 240 時間</strong>。</td></tr>
+<tr><td>変更の揮発性</td><td>再起動するとドライバー・ドライブレター・レジストリを含むすべての変更が失われる。永続化するにはイメージをマウントしてカスタマイズする。</td></tr>
+<tr><td>既定のファイルシステム</td><td>既定の WinPE インストールは FAT32 を使用し、<strong>最大ファイルサイズ 4 GB・最大ドライブサイズ 32 GB</strong>の制限を受ける。</td></tr>
+<tr><td>サポートされない用途</td><td>ファイルサーバー／ターミナルサーバー、NIC チーミング、ネットワークドメインへの参加、IPv6 ネットワーク上の WinPE から IPv4 ネットワークへの接続、リモートデスクトップ、<code>.MSI</code> インストールファイル、英語以外の文字を含むパスからの起動、異アーキテクチャ向けアプリの実行、DISM によるバンドルアプリパッケージ（<code>.appxbundle</code>）の追加。</td></tr>
+<tr><td>汎用 OS としての利用</td><td>WinPE は汎用 OS ではなく、<strong>展開と回復以外の目的に使用してはならない</strong>。ハードウェア検証、シンクライアント、組込み OS としての利用は想定外（代替として Validation OS、Windows IoT Enterprise が提示されている）。</td></tr>
+</tbody>
+</table>
+
+<div class="note">
+<p><strong>Windows 11 を WinPE から展開する場合の必須オプションコンポーネント</strong>：WinPE から Windows セットアップを起動する場合、WinPE イメージに <code>WinPE-WMI</code> と <code>WinPE-SecureStartup</code> のオプションコンポーネントを含める必要がある。含めないと「この PC は最小ハードウェア要件を満たしていません」というエラーになる（<code>S-07</code>）。これは Windows 11 のキッティングで最も遭遇しやすい失敗のひとつである。</p>
+</div>
+
+<p>UEFI と Legacy BIOS の両モードをサポートする PC では、<strong>WinPE を正しいモードで起動しないと Windows を正しくインストールできない</strong>（<code>S-07</code>）。32 ビット版 WinPE は 32 ビット UEFI／BIOS と 64 ビット BIOS を起動でき、64 ビット版は 64 ビット UEFI／BIOS を起動できる。</p>
+
+<h3>6.3 ADK のインストール形態</h3>
+<p>インターネット接続環境ではオンラインインストーラー、セキュアな製造環境ではオフラインインストール、自動化にはサイレントインストールが用意されている（<code>S-06</code>）。ADK にはこのほか IT 担当者向けに USMT と VAMT（ボリュームライセンス認証管理ツール）が含まれる。</p>
+
+<p class="tag">対応パラメータ区分：ADK</p>
+
+<h2 id="c7">第7章　イメージ形式と DISM（WIM／ESD／FFU／VHDX）</h2>
+
+<h3>7.1 形式の違い</h3>
+<table class="tbl">
+<thead><tr><th style="width:110px">形式</th><th style="width:130px">単位</th><th>特徴・用途</th></tr></thead>
+<tbody>
+<tr><td>WIM</td><td>ファイル単位</td><td>単一ファイルに複数のボリュームイメージ（インデックス）を格納できる。同一ファイルは 1 つの圧縮形式しか持てないため、<strong>追加（/Append-Image）は同じ圧縮形式のものに限る</strong>。マウントしてオフライン保守できる。</td></tr>
+<tr><td>ESD</td><td>ファイル単位</td><td><code>/Export-Image /Compress:recovery</code> で作成する高圧縮形式。プッシュボタンリセット用イメージの書き出しに用い、<strong>拡張子は .esd でなければならず、生成されたイメージはマウントできない</strong>。</td></tr>
+<tr><td>SWM</td><td>ファイル単位（分割）</td><td><code>/Split-Image</code> で WIM を分割したもの。FAT32 メディアの 4 GB 制限回避に使う。単一ファイルが指定サイズを超える場合、分割後のファイルが指定サイズを超えることがある。</td></tr>
+<tr><td>FFU／SFU</td><td>セクター単位</td><td>物理ドライブの複数パーティションをまとめて格納する。展開が速いがサイズが大きい。<code>/index:1</code> でマウントすると仮想ハードディスクとしてマウントされ、<strong>Windows パーティションのみがマウントフォルダーへマップされる</strong>。</td></tr>
+<tr><td>VHD／VHDX</td><td>仮想ディスク</td><td>DISM でマウントして保守できる。<code>/Append-Image</code>・<code>/Export-Image</code>・<code>/Split-Image</code>・<code>/Delete-Image</code> は適用されない。<code>/Get-ImageInfo</code> では <code>/Index:1</code> を指定する。</td></tr>
+</tbody>
+</table>
+
+<h3>7.2 キャプチャと適用の主要オプション</h3>
+<ul>
+  <li><strong>圧縮</strong>：<code>/Compress</code> は <code>max</code>（最良圧縮・所要時間大）、<code>fast</code>（既定・ファイルは大きい）、<code>none</code> を選べる。<code>/Export-Image</code> ではさらに <code>recovery</code> が選択できる（<code>S-08</code>）。</li>
+  <li><strong>除外リスト</strong>：<code>/ConfigFile</code> でキャプチャ・圧縮時の除外（WimScript.ini）を指定する。</li>
+  <li><strong>整合性</strong>：<code>/CheckIntegrity</code> はキャプチャ・アンマウント・エクスポート・コミット時に WIM の破損を検出・追跡し、適用・マウント時は破損を検出すると処理を停止する。<code>/Verify</code> はエラーとファイル重複を確認する。</li>
+  <li><strong>拡張属性</strong>：Windows 10 バージョン 1607 以降、<code>/EA</code> を明示指定すると拡張属性を取得・適用できる。<code>$Kernel.</code> で始まる拡張属性はスキップされる。1607 で取得した拡張属性を旧版 DISM で適用すると、処理は成功するが拡張属性は設定されない（<code>S-08</code>）。</li>
+  <li><strong>Compact モード</strong>：<code>/Apply-Image /Compact</code> で圧縮状態のまま適用しディスクを節約する（WIMBoot の後継）。<strong>Compact モードで <code>/ScratchDir</code> を使う場合、ScratchDir を FAT32 パーティションに置いてはならない</strong>（OOBE 中に予期しない再起動が起きうる）（<code>S-08</code>）。</li>
+  <li><strong>WIMBoot</strong>：Windows 8.1 のみの機能で、<strong>Windows 10 以降ではサポートされない</strong>（<code>S-08</code>）。</li>
+  <li><strong>起動フラグ</strong>：<code>/Bootable</code> は WinPE イメージにのみ使用でき、<strong>1 つの WIM ファイル内で起動可能とマークできるボリュームイメージは 1 つだけ</strong>である。</li>
+  <li><strong>起動時間の最適化</strong>：<code>/Optimize-Image /Boot</code> は適用前の最後に実行する。<strong>最適化後にイメージへ保守操作を行うと最適化が無効になる可能性がある</strong>（<code>S-08</code>）。</li>
+</ul>
+
+<h3>7.3 FFU の制約</h3>
+<p>FFU は工場での展開時間短縮を目的とした形式だが、次の制約がある（<code>S-09</code>）。</p>
+<ul>
+  <li>最適化していない FFU は、<strong>適用先ディスクが取得元と同容量以上</strong>でなければならない。</li>
+  <li><strong>暗号化ディスクの FFU キャプチャはサポートされない。</strong></li>
+  <li><strong>VSS（ボリュームシャドウコピーサービス）が有効なディスクのキャプチャはサポートされない。</strong></li>
+  <li><strong>圧縮された FFU の分割はサポートされない</strong>（分割する場合は <code>/Compress:none</code> でキャプチャする）。</li>
+  <li>FFU のキャプチャはディスク全体が対象で、<strong>特定ファイルを除外する仕組みがない</strong>。</li>
+  <li><strong>MBR ベースのハードパーティションを使うディスクの FFU はキャプチャできない。</strong></li>
+</ul>
+<p>Windows 10 バージョン 1903 以降は「ポータブル FFU」への最適化（<code>/Optimize-FFU</code>）が可能で、取得元より小さいディスクへの適用や、新ディスクサイズに応じたパーティションの動的な拡大・縮小ができる。既定では OS パーティションが対象で、<code>/PartitionNumber</code> で別のパーティションを指定できる。<strong>最適化コマンドはキャプチャした FFU と同じディスク上では実行できず、Windows 10 バージョン 1903 以降の技術者 PC が必要</strong>である。最適化済み FFU の適用には<strong>WinPE 1903 以降</strong>が必要（<code>S-09</code>）。</p>
+
+<h3>7.4 エクスポートによる最適化</h3>
+<p>イメージを変更すると DISM は追加のリソースファイルを保持するためイメージ全体のサイズが増える。<code>/Export-Image</code> で新しいイメージファイルへ書き出すと不要なリソースファイルが除去される。ソースと宛先は<strong>同じ圧縮形式</strong>でなければならない（<code>S-08</code>）。OEM 向けラボでも、最終イメージからスーパーシード済みパッケージを除去するためにエクスポートを行う手順が示されている（<code>S-17</code>）。</p>
+
+<p class="tag">対応パラメータ区分：IMG</p>
+
+<h2 id="c8">第8章　参照イメージの作成順序と Sysprep</h2>
+
+<h3>8.1 作成順序（順序を誤ると壊れる）</h3>
+<p>OEM／技術者向けラボが示す参照イメージの作成順序は次のとおりで、<strong>この順序には明示的な理由がある</strong>（<code>S-16</code>／<code>S-17</code>）。</p>
+<ol>
+  <li>ADK・WinPE の導入、WinPE メディア作成</li>
+  <li>install.wim と winre.wim をマウント</li>
+  <li><strong>言語パックと言語 Feature on Demand を追加</strong>（累積更新より前）</li>
+  <li><strong>更新を適用</strong>（サービススタック更新＝SSU を先に、次に LCU）。WinRE イメージにも同じ更新を適用する</li>
+  <li>ドライバーパッケージを追加（Windows と WinRE の両方、とくに起動に不可欠なストレージ・グラフィックス）</li>
+  <li><strong>アプリケーションを追加</strong>（言語と更新の後）</li>
+  <li>オフラインカスタマイズ（スタート／タスクバーレイアウト、EULA、unattend.xml、エディション設定、WinRE 最適化）</li>
+  <li>クリーンアップ（<code>/Cleanup-Image /StartComponentCleanup</code>）してコミット・アンマウント、エクスポートで縮小</li>
+  <li>参照 PC へ適用（回復パーティションの構成を含む）</li>
+  <li>監査モードでのオンラインカスタマイズ（OEMID などレジストリ、TaskbarLayoutModification）</li>
+  <li>プッシュボタンリセット用の復元パッケージ作成（ScanState）</li>
+  <li><code>sysprep /oobe /generalize /unattend:… /shutdown</code></li>
+  <li>WinPE で起動して WIM または FFU をキャプチャ</li>
+  <li>展開して検証、最終イメージをエクスポート</li>
+</ol>
+<div class="warn">
+<p><strong>順序に関する確定事項</strong></p>
+<ul style="margin-bottom:0">
+  <li><strong>言語は累積更新（LCU）より前に追加する。</strong>LCU の後に言語を追加した場合は<strong>LCU を再インストールしなければならない</strong>（更新の言語リソースがイメージに入らないため）（<code>S-16</code>／<code>S-17</code>）。</li>
+  <li><strong>SSU は他の更新より先に適用する</strong>（<code>S-17</code>）。</li>
+  <li><strong>アプリは言語と更新の適用が完了した後にのみ追加する</strong>（<code>S-17</code>）。</li>
+  <li>サテライトパッケージを持つ Feature on Demand は <code>DISM /Add-Capability</code> で追加しないとサテライトが正しく入らない（<code>S-16</code>）。</li>
+  <li>Windows へ追加したすべての言語は、可能な限り WinRE にも追加する。WinRE の言語は<strong>ADK ではなく「Languages and Optional Features」ISO のものを使う</strong>（<code>S-16</code>）。</li>
+  <li>オンラインの保留中操作がある Windows イメージからは<strong>言語パックをオフラインで削除できない</strong>。削除するイメージは「インストール・キャプチャしたばかりのもの」でなければならない（<code>S-16</code>）。</li>
+  <li>言語を削除する場合は、<strong>追加したときと逆の順序</strong>でアンインストールする（<code>S-16</code>）。</li>
+</ul>
+</div>
+
+<h3>8.2 Windows 11 における既定 UI 言語の扱い</h3>
+<p>Windows 11 以降、DISM が設定する既定システム UI 言語は Home エディション以外では変更されず、<strong>すべての商用エディションでは OOBE で選択された言語が「システム優先 UI 言語」となり、Windows はその言語で表示される</strong>。Home エディションでは OOBE で選択された言語が既定システム UI 言語になる（<code>S-16</code>）。日本語環境前提のキッティングでは、この挙動により「イメージ側で ja-JP を既定にしたのに OOBE の選択が優先される」という事象が起こりうる。</p>
+<p>また Windows 10 バージョン 2004 以降、<code>.appx</code> ベースの Language Experience Pack（LXP）で提供される言語を引数に渡すと、その言語がシステム優先 UI 言語、親言語が既定システム UI 言語になる。<strong>Windows 11 のイメージングで使用できるのは <code>.cab</code> で配布される言語パック（LIP を含む）のみ</strong>で、<code>.cab</code> で配布されない LIP 言語はサインイン後に設定アプリから <code>.appx</code> として取得するしかない（<code>S-16</code>）。</p>
+
+<h3>8.3 Sysprep の処理と回数制限</h3>
+<p>Sysprep は Windows イメージを「一般化された状態」と「特殊化された状態」の間で行き来させるツールで、すべての Windows インストールの <code>%WINDIR%\system32\sysprep</code> に存在する。管理者のみが実行でき、<strong>同時に 1 インスタンスのみ</strong>実行可能で、Sysprep をインストールしたバージョンの Windows 上で実行しなければならない（<code>S-10</code>）。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:250px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>実行回数の上限</td><td>Windows 8.1／Windows Server 2012 以降：<strong>1 つの Windows イメージに対して 1,001 回</strong>。超過するとイメージを再作成する必要がある（Windows 7／Server 2008 R2／Server 2008 は 3 回）</td></tr>
+<tr><td><code>/generalize</code> の処理</td><td>固有のシステム情報を削除し、SID をリセット、システム復元ポイントをクリア、イベントログを削除する</td></tr>
+<tr><td>ログ出力先</td><td>generalize：<code>%WINDIR%\System32\Sysprep\Panther</code>／specialize：<code>%WINDIR%\Panther</code>／無人セットアップ（OOBE）：<code>%WINDIR%\Panther\Unattendgc</code>。主ログは <code>setupact.log</code></td></tr>
+<tr><td>複数 OS 構成</td><td>SID の置換は<strong>Sysprep を実行した OS ボリュームのみ</strong>。1 台に複数 OS がある場合は各 OS で個別に実行する</td></tr>
+<tr><td>デバイスの保持</td><td><code>Microsoft-Windows-PnpSysprep | PersistAllDeviceInstalls</code> を <strong>true</strong>（既定は false）にすると、generalize パスでプラグアンドプレイデバイスが保持され、specialize での再インストールが不要になる</td></tr>
+<tr><td>UI の非推奨</td><td><strong>Sysprep のユーザーインターフェイスは非推奨</strong>。引き続きサポートされるが将来のリリースで削除される可能性があり、コマンドラインへの移行が求められている</td></tr>
+<tr><td>Server Core</td><td>Server Core では<strong>コマンドラインから <code>/quiet</code> を付けて実行しなければならない</strong>。さもなくば UI が表示されず、処理はサイレントに失敗する</td></tr>
+<tr><td><code>/mode:vm</code></td><td>同一 VM／ハイパーバイザー上で VHD として展開するための一般化。併用できる追加スイッチは <code>/reboot</code>／<code>/shutdown</code>／<code>/quit</code> のみ。<strong>VM の内部からのみ実行でき、同一ハードウェアプロファイルのハイパーバイザーにのみ展開できる</strong></td></tr>
+<tr><td>SkipRearm</td><td>旧バージョンでは製品ライセンス認証クロックのリセットに使用したが、<strong>ボリュームライセンスキーまたはリテール製品キーを使う場合は自動的に認証されるため使用不要</strong></td></tr>
+</tbody>
+</table>
+
+<h3>8.4 Sysprep が失敗する代表的な条件</h3>
+<div class="warn">
+<p><strong>Microsoft Store アプリ</strong>：Windows イメージの一般化の前に Microsoft Store から新しいアプリをインストールしたり既存アプリを更新すると<strong>Sysprep は失敗する</strong>。<code>Sysprep /generalize</code> はすべてのアプリが「全ユーザー向けにプロビジョニングされている」ことを要求するが、Store でアプリを更新するとそのアプリはサインイン中のユーザーアカウントに紐づくためである。ログ（<code>%WINDIR%\System32\Sysprep\Panther</code>）には「&lt;package name&gt; was installed for a user, but not provisioned for all users. This package will not function properly in the sysprep image.」というエラーが出る。回避策は、Store を使わずに業務アプリをサイドロードする、オフラインライセンスのアプリを全ユーザー向けにプロビジョニングする、または利用者に展開先 PC で更新させる、のいずれかである（<code>S-12</code>）。</p>
+</div>
+<p>また、Configuration Manager のタスクシーケンスで「Windows をキャプチャ用に準備」ステップを使う場合、<strong>ドメインに参加していると Sysprep は失敗する</strong>。このため Autopilot for existing devices のタスクシーケンスは意図的にワークグループ参加のまま動作するよう設計されており、「ネットワーク設定の適用」タスクを追加しない（<code>S-31</code>）。</p>
+<p>ハードウェア構成が同一の端末群へ展開する場合でも、<strong>Sysprep <code>/generalize</code> の実行は必須</strong>である。イメージング、ハードディスク複製、その他いずれの方法でも、一般化していない完全な Windows インストールを新しいコンピューターへ展開することはサポートされない（<code>S-11</code>）。</p>
+
+<h3>8.5 応答ファイルによる一般化の自動化</h3>
+<p>複数の応答ファイルを使う展開では、<code>Microsoft-Windows-Deployment | Generalize</code>（Mode を OOBE または Audit、<code>ForceShutdownNow</code> を true）で自動的に一般化・シャットダウンさせる、または <code>Microsoft-Windows-Deployment | Reseal</code>（Mode=Audit）を oobeSystem パスに置いて一般化後に監査モードへ入れる、という 2 系統が示されている（<code>S-12</code>）。</p>
+
+<p class="tag">対応パラメータ区分：SYS / IMG</p>
+
+<h2 id="c9">第9章　応答ファイル（unattend.xml）と構成パス</h2>
+
+<h3>9.1 7 つの構成パス</h3>
+<p>構成パスは、イメージをカスタマイズできる Windows インストールの段階である。すべてのパスが必ず実行されるわけではなく、<strong>auditSystem と auditUser は監査モードで起動した場合のみ</strong>実行される。ほとんどの設定は specialize または oobeSystem に置ける（<code>S-14</code>）。</p>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:130px">構成パス</th><th style="width:230px">実行契機</th><th>主な用途</th></tr></thead>
+<tbody>
+<tr><td>windowsPE</td><td>Windows セットアップメディアからの起動、または既存 Windows からのセットアップ開始</td><td>WinPE のオプション（ログ場所、ネットワーク、ページファイル）と Windows セットアップのオプション（インストールするイメージの指定、ディスク構成）。<strong>起動に不可欠なドライバーはこのパスで追加する</strong></td></tr>
+<tr><td>offlineServicing</td><td>windowsPE の後、再起動前に自動実行。DISM で応答ファイルを指定した保守時</td><td>更新・ドライバー・言語パックのイメージへの適用。<strong>起動に不可欠でないドライバーはこのパス</strong></td></tr>
+<tr><td>specialize</td><td>イメージの初回起動時、および <code>sysprep /generalize</code> 後の次回起動時</td><td>固有 SID の作成、ネットワーク設定、国際設定、ドメイン情報。ハードウェア固有の構成</td></tr>
+<tr><td>generalize</td><td><code>Microsoft-Windows-Deployment | Generalize</code> の構成時、または <code>sysprep /generalize</code> 実行時</td><td>コンピューター固有情報の削除。マスターイメージに残すべき設定の構成</td></tr>
+<tr><td>auditSystem</td><td>監査モード起動（<code>Reseal | Mode=Audit</code> または <code>sysprep /audit</code>）</td><td>監査モードでユーザーがサインインする前、システムコンテキストでの設定。追加ドライバーの投入など</td></tr>
+<tr><td>auditUser</td><td>同上（ユーザーがサインインした後）</td><td>カスタムコマンドの実行、Windows シェルオプションの構成</td></tr>
+<tr><td>oobeSystem</td><td><code>Reseal | Mode=OOBE</code> または <code>sysprep /oobe</code></td><td>Windows ようこそ（OOBE）開始前の設定。シェルオプション、ユーザーアカウント作成、言語・ロケール</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>国際設定を <strong>oobeSystem</strong> で指定すると地域設定の画面はスキップされ、<strong>specialize</strong> で指定した場合は地域設定の画面が表示される（<code>S-14</code>）。この差はキッティング後の初回起動で利用者に何を尋ねるかを決める重要な分岐である。国際設定の適用タイミングにより、起動直後は英語表示で specialize 完了後に対象言語へ切り替わる、という挙動も公式に例示されている。</p>
+<p>ドライバーについては、<strong>すべてのドライバーがドライバーストアにステージングされるが、オフライン Windows イメージへ反映（インストール）されるのは起動に不可欠なドライバーのみ</strong>である（<code>S-14</code>）。</p>
+
+<h3>9.2 応答ファイルの暗黙の検索順序</h3>
+<p>Windows セットアップは各構成パスの先頭で応答ファイルを検索し、優先順位が最も高いものを使う。有効な応答ファイルは windowsPE／offlineServicing では <code>$Windows.~BT\Sources\Panther</code>、ディスク展開後は <code>%WINDIR%\panther</code> にキャッシュされる（<code>S-13</code>）。</p>
+
+<table class="tbl">
+<thead><tr><th style="width:52px">順位</th><th style="width:300px">場所</th><th>ファイル名の条件</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>HKLM\System\Setup\UnattendFile</code>（レジストリ）</td><td>任意（Unattend.xml でなくてよい）</td></tr>
+<tr><td class="num">2</td><td><code>%WINDIR%\Panther\Unattend</code></td><td>Unattend.xml または Autounattend.xml。<strong>WinPE から起動した場合はこのディレクトリは検索されない</strong>（ダウンレベルのインストールのみ）</td></tr>
+<tr><td class="num">3</td><td><code>%WINDIR%\Panther</code></td><td>キャッシュ用。<strong>このディレクトリの応答ファイルを使用・変更・上書きしてはならない</strong>（セットアップが注釈を書き込むため再利用不可）</td></tr>
+<tr><td class="num">4</td><td>リムーバブル読み書きメディア（ドライブレター順、ルート）</td><td>Autounattend.xml、ドライブのルート</td></tr>
+<tr><td class="num">5</td><td>リムーバブル読み取り専用メディア（同）</td><td>Autounattend.xml、ドライブのルート</td></tr>
+<tr><td class="num">6</td><td>windowsPE／offlineServicing：Windows 配布の <code>\Sources</code>／その他のパス：<code>%WINDIR%\System32\Sysprep</code></td><td>前者は Autounattend.xml、後者は Unattend.xml</td></tr>
+<tr><td class="num">7</td><td><code>%SYSTEMDRIVE%</code></td><td>Unattend.xml または Autounattend.xml</td></tr>
+<tr><td class="num">8</td><td>setup.exe を実行しているドライブのルート</td><td>Unattend.xml または Autounattend.xml</td></tr>
+</tbody>
+</table>
+
+<h3>9.3 機微情報と注釈の挙動</h3>
+<div class="warn">
+<p><strong>応答ファイルは端末に残る。</strong>セットアップは各構成パスの終わりにキャッシュされた応答ファイルの機微データを削除するが、応答ファイル自体は再起動をまたいで端末に残存する。<strong>利用者へ引き渡す前に <code>%WINDIR%\panther</code> のキャッシュ済み応答ファイルを削除しなければならない</strong>。ドメインパスワード、製品キーなどを含む場合はセキュリティ問題になりうる（<code>S-13</code>）。<code>Setupcomplete.cmd</code> にキャッシュ済み／埋め込み応答ファイルを削除するコマンドを追加する方法が公式に示されている。</p>
+<p style="margin-bottom:0">さらに、キャッシュより<strong>高い優先順位の場所に応答ファイルを埋め込むと、各構成パスの先頭でキャッシュが上書きされ、既に処理済みのパスの機微データが再びクリアされなくなる</strong>。キャッシュを上書きする必要がなければ、<strong>優先順位の低い場所に応答ファイルを置く</strong>こと（<code>S-13</code>）。</p>
+</div>
+<p>また、構成パスが処理されるとセットアップはキャッシュ済み応答ファイルに「処理済み」の注釈を書き込む。このため <code>sysprep /generalize</code> 後に specialize が再実行されても、<strong>注釈済みの RunSynchronous コマンドは再実行されない</strong>。新しい応答ファイルを使わせるには、より高い優先順位の場所に置くか <code>/unattend</code> で明示指定する（<code>S-13</code>）。</p>
+<p>応答ファイルは<strong>現在の構成パスに対する有効な設定を含んでいなければ無視される</strong>。たとえば auditSystem／auditUser だけを含む Unattend.xml を置いて <code>sysprep /generalize /oobe</code> を実行しても、その応答ファイルは使われない（<code>S-13</code>）。</p>
+
+<h3>9.4 オフラインイメージ内の応答ファイル差し替え</h3>
+<p>イメージをマウントして <code>\Windows\Panther\unattend.xml</code> を置き換える方法が公式手順として示されている。ただし<strong>イメージ内の応答ファイルには未処理の設定が含まれている場合があり、それらを処理させたい場合は置き換えではなく既存ファイルの編集を行う</strong>（<code>S-13</code>）。</p>
+
+<p class="tag">対応パラメータ区分：UAF</p>
+
+<h2 id="c10">第10章　Windows セットアップの自動化（setup.exe・Setupconfig.ini）</h2>
+
+<h3>10.1 Setupconfig.ini</h3>
+<p><code>[SetupConfig]</code> をヘッダーとし、1 行ずつパラメータ（または <code>パラメータ=値</code>、等号の前後に空白なし）を記述するファイルで、コマンドラインの代替として使える。メディア／ISO から実行する場合は <code>Setup.exe /ConfigFile &lt;パス&gt;</code> で場所を指定する。<strong>コマンドラインと Setupconfig.ini に同じパラメータがある場合、Setupconfig.ini の値が優先される</strong>。Windows Update 経由で更新が配信される場合は <code>%systemdrive%\Users\Default\AppData\Local\Microsoft\Windows\WSUS\SetupConfig.ini</code> が既定の検索場所である（<code>S-13</code>）。</p>
+
+<h3>10.2 キッティングで使う主要な setup.exe オプション</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:200px">オプション</th><th>仕様と注意</th></tr></thead>
+<tbody>
+<tr><td><code>/Unattend:&lt;file&gt;</code></td><td>応答ファイルを指定した無人インストール。<strong><code>/Auto</code> と併用できない</strong></td></tr>
+<tr><td><code>/Auto {Clean｜DataOnly｜Upgrade}</code></td><td><strong><code>/Auto</code> を使うと応答ファイルは使えない</strong>。ei.cfg を参照し、開始前に互換性問題を確認する。ei.cfg の形式が不正な場合はサイレントに終了して終了コードをログに記録する。<strong>アプリ・設定・ドライバーを追加／削除／変更してカスタマイズした Windows イメージへのアップグレードもクリーンインストールもサポートされない</strong>。Windows 11 以降、<code>/Auto</code> は EULA の受諾も抑止も行わない</td></tr>
+<tr><td><code>/EULA accept</code></td><td>Windows 11 で新設。<strong>Windows 11 ではセットアップ開始前に EULA の受諾が必須</strong>。<code>/Quiet</code> 指定時やユーザー操作が不可能な環境で <code>/EULA accept</code> がないと <code>MOSETUP_E_EULA_ACCEPT_REQUIRED</code>（0xC190010E）で失敗する</td></tr>
+<tr><td><code>/ReflectDrivers &lt;path&gt;</code></td><td>サードパーティー暗号化を使う端末向けに暗号化ドライバー（.inf）のフォルダーを指定。<strong>必要最小限のドライバーのみ</strong>置くこと（多すぎるとアップグレードに悪影響）。Windows 10 バージョン 1607 以降で利用可、WinPE からのサポートは Windows 11 バージョン 24H2 以降</td></tr>
+<tr><td><code>/MigrateDrivers {All｜None}</code></td><td>ドライバーの移行可否</td></tr>
+<tr><td><code>/CompactOS {Enable｜Disable}</code></td><td>圧縮システムファイルでのインストール。<strong>既定ではセットアップが自動判定する</strong>。WinPE からのサポートは 24H2 以降</td></tr>
+<tr><td><code>/ResizeRecoveryPartition {Enable｜Disable}</code></td><td>インストール時に Windows RE ツールパーティションのサイズ変更または新規作成を許可するか</td></tr>
+<tr><td><code>/BitLocker {AlwaysSuspend｜TryKeepActive｜ForceKeepActive}</code></td><td>アップグレード時の BitLocker の扱い。<strong>既定は TryKeepActive</strong>（中断せずに試行し、失敗したら中断して完了）。ForceKeepActive は BitLocker が有効なままアップグレードできない場合に<strong>失敗させる</strong></td></tr>
+<tr><td><code>/DynamicUpdate {Enable｜Disable｜NoDrivers｜NoLCU｜NoDriversNoLCU}</code></td><td>セットアップ中の動的更新の取得制御。NoDrivers 等は Windows 10 バージョン 2004 で新設。<code>/SkipFinalize</code> と併用して制御できるが、<strong><code>/Finalize</code> と併用すると無視される</strong></td></tr>
+<tr><td><code>/NoReboot</code></td><td><strong>最初の再起動のみ</strong>を抑止する（以降の再起動は抑止しない）。WinPE からのサポートは 24H2 以降</td></tr>
+<tr><td><code>/SkipFinalize</code> と <code>/Finalize</code></td><td>2004 で新設。<code>/SkipFinalize</code> はコミットせずに更新を準備し、<code>/Finalize</code> で確定して即再起動する。<strong>更新を保留させる推奨手段</strong>（<code>/NoReboot</code> は変更をコミットしてしまう）。<code>/SkipFinalize</code> 自体は静音化しないため <code>/Quiet</code> と <code>/Priority Low</code> を併用する。状態が不正なまま <code>/Finalize</code> を呼ぶと <code>MOSETUP_E_FINALIZE_RESUME_FAILURE</code>（0xC1900132）で失敗する</td></tr>
+<tr><td><code>/ImageIndex &lt;index&gt;</code></td><td>適用可能なイメージが複数あるとユーザーに選択を求める。<code>/Quiet</code> 併用時は <code>MOSETUP_E_NO_MATCHING_INSTALL_IMAGE</code>（0xC1900215）で失敗する。<code>/PKey</code> で指定した製品キーが複数イメージに該当する場合に起こりうる</td></tr>
+<tr><td><code>/Compat {IgnoreWarning｜ScanOnly}</code></td><td>互換性スキャンとメッセージの扱い。機能更新の setupconfig.ini では <strong><code>/Compat IgnoreWarning</code> でのみ有効</strong></td></tr>
+<tr><td><code>/CopyLogs &lt;location&gt;</code></td><td>セットアップログの収集先（互換性問題の調査に使用）</td></tr>
+<tr><td><code>/ShowOOBE {Full｜None}</code></td><td>OOBE を対話的に完了させるかどうか</td></tr>
+<tr><td><code>/Priority {Normal｜Low}</code></td><td>利用中の端末への影響を抑える場合は Low</td></tr>
+<tr><td><code>/Telemetry {Enable｜Disable}</code></td><td>セットアップの診断データ</td></tr>
+<tr><td><code>/InstallFrom &lt;path&gt;</code>／<code>/InstallLangPacks</code>／<code>/InstallDrivers</code></td><td>インストール元イメージ、言語パック、ドライバーの指定</td></tr>
+<tr><td><code>/WDSDiscover</code>／<code>/WDSServer</code></td><td>WDS 関連のオプション</td></tr>
+</tbody>
+</table>
+</div>
+<p>（出典：<code>S-15</code>。適用可否は「WinPE から起動」「Windows 10 以降から起動」「機能更新の setupconfig.ini」の 3 区分で公式に整理されている。<code>/Auto</code> 使用時に <code>/MigNEO</code> が有効になるのは <code>/Auto Upgrade</code> または <code>/Auto DataOnly</code> の場合のみ、など組み合わせ依存の制約がある。）</p>
+
+<p class="tag">対応パラメータ区分：SUP / UAF</p>
+
+<h2 id="c11">第11章　プロビジョニングパッケージ（WCD・PPKG・一括登録）</h2>
+
+<h3>11.1 位置づけ</h3>
+<p>プロビジョニングパッケージ（<code>.ppkg</code>）は構成設定の集合を格納したコンテナで、<strong>新しいイメージを入れずに端末を構成する</strong>ための仕組みである。Microsoft は「数十台から数百台規模の中小企業に最適」と位置づけている。作成ツールは Windows Configuration Designer（WCD、Microsoft Store アプリとして提供）（<code>S-18</code>）。</p>
+<p>配布手段は、SD カードや USB メモリなどのリムーバブルメディア、メールへの添付、ネットワーク共有からのダウンロード、NFC タグやバーコードでの展開である。<strong>ネットワーク接続がない端末のセットアップにも使える</strong>（<code>S-18</code>）。</p>
+
+<h3>11.2 構成できる内容</h3>
+<ul>
+  <li>デバイス名の割り当て（ハードウェア固有のシリアル番号やランダム文字を使用可）、エディション昇格用の製品キー、共用 PC 構成、プリインストールソフトの削除</li>
+  <li>Wi-Fi ネットワークへの接続（SSID・ネットワーク種別）</li>
+  <li>アカウント管理：Active Directory への参加、Entra ID への参加、ローカル管理者アカウントの作成</li>
+  <li><strong>一括トークンによる Entra ID への一括参加</strong></li>
+  <li>アプリケーション（Win32 および UWP）と証明書（ルート CA・クライアント証明書）の追加</li>
+  <li>キオスクアカウントとアプリ、接続プロファイル（Wi-Fi、プロキシ、メール）、企業ポリシー（パスワード・デバイスロック・カメラ・暗号化・更新設定）、データ資産、スタートメニューのカスタマイズ、壁紙・ロック画面、DNS 設定</li>
+</ul>
+<div class="note">
+<p><strong>MDM 自動登録に関する記述の整理</strong>：WCD の詳細エディターではサードパーティー MDM への一括自動登録を構成できるが、公式の機能一覧では<strong>「プロビジョニングパッケージを使用した Microsoft Intune への自動登録はサポートされない」</strong>と明記され、Intune への登録は Configuration Manager コンソールを使うよう案内されている（<code>S-18</code>）。一方、Intune 側のドキュメントでは「一括登録パッケージ」によって Entra ID への参加と Intune 登録を行う手順が正式に提供されている（<code>S-19</code>）。<strong>両記述の関係は本調査では確定できなかった</strong>。実装前に両ドキュメントの最新版を確認すること。</p>
+</div>
+<p>なお「学校 PC のプロビジョニング」ウィザードは WCD から削除されており、代わりに Microsoft Store の「Set up School PCs」アプリを使う（<code>S-18</code>）。</p>
+
+<h3>11.3 一括登録トークン</h3>
+<p>Intune 向けの一括登録パッケージは WCD の「デスクトップデバイスのプロビジョニング」から作成する。「Azure AD に登録する」を選び、<strong>一括トークンの有効期限</strong>を入力して一括トークンを取得する。<strong>トークンの有効期間は 180 日</strong>である（<code>S-19</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>必要な Entra ロール</td><td>クラウドデバイス管理者、Intune 管理者、パスワード管理者のいずれか。<strong>管理単位にスコープされたアカウントは不可</strong></td></tr>
+<tr><td>必要なサービスプリンシパル</td><td><code>Microsoft.Azure.SyncFabric</code>（AppID <code>00000014-0000-0000-c000-000000000000</code>）がテナントに存在すること。無いと WCD が一括登録トークンを取得できずエラーになる</td></tr>
+<tr><td>多要素認証</td><td><strong>この処理では MFA がサポートされない</strong>。一括登録で使う <code>package_{GUID}</code> ユーザーアカウントのため、MFA 付き条件付きアクセスを使うテナントは除外設定または無効化が必要</td></tr>
+<tr><td>認証方法</td><td>パスワードまたは CBA（証明書ベース認証）。他の認証方法はこの操作では非サポート。<strong>段階的ロールアウトを有効にしたフェデレーションユーザーアカウントでは一括トークンを取得できない</strong></td></tr>
+<tr><td>MDM ユーザースコープ</td><td>トークンを要求したアカウントは Entra ID の MDM ユーザースコープに含まれていなければならない。スコープに紐づくグループから外すと一括登録は停止する</td></tr>
+<tr><td>取り消し</td><td>期限前に無効化するには、Entra ID から対応する <code>package_{GUID}</code> ユーザーアカウントを削除する</td></tr>
+<tr><td>適用後の挙動</td><td>パッケージ適用から<strong>1 分後に自動再起動</strong>し、再起動後に Entra ID へ接続して Intune に登録される</td></tr>
+<tr><td>利用者の権限</td><td>一括登録された端末では<strong>Entra ユーザーは標準ユーザー</strong>となり、割り当てられた Intune ポリシーと必須アプリを受け取る</td></tr>
+<tr><td>Wi-Fi 利用時</td><td>オープンネットワーク以外では<strong>デバイスレベルの証明書</strong>が必要。一括登録された端末は<strong>ユーザー対象の証明書をネットワークアクセスに使用できない</strong></td></tr>
+<tr><td>登録制限</td><td>一括登録は「ユーザーレス登録」として扱われ、<strong>既定の登録制限のみが適用される</strong>。既定の制限で Windows プラットフォームを許可していないと登録は失敗する</td></tr>
+<tr><td>条件付きアクセス</td><td>一括登録された端末の条件付きアクセスは Windows 11 および Windows 10 バージョン 1803 以降で利用可能</td></tr>
+</tbody>
+</table>
+
+<h3>11.4 リスクと注意</h3>
+<div class="warn">
+<p><strong>プロビジョニング失敗は端末の再イメージや回復を要する場合がある。</strong>公式に挙げられている例は次のとおり（<code>S-19</code>）。</p>
+<ul style="margin-bottom:0">
+  <li>ローカルアカウントを作成しない PPKG が Active Directory ドメインまたは Entra テナントへの参加を試み、ネットワーク接続不足で参加処理が失敗すると、<strong>端末に到達できなくなる可能性がある</strong>。</li>
+  <li>PPKG が実行するスクリプトは<strong>システムコンテキストで動作</strong>し、ファイルシステムと構成に任意の変更を加えられる。不正または不適切なスクリプトは、再イメージまたはワイプでしか回復できない状態を招く。</li>
+</ul>
+<p style="margin-bottom:0">結果の成否は、イベントビューアーの <strong>Provisioning-Diagnostics-Provider</strong> の管理ログで確認する。</p>
+</div>
+<p>さらに、<strong>PPKG と Autopilot の併用は推奨されない</strong>。とくに参加・登録・デバイス名の情報を含む PPKG は問題を起こしうる（<code>S-33</code>）。一方で Autopilot Reset は「端末に以前適用された PPKG」「リセット開始時に USB にある PPKG」を保持・再適用する設計になっている（<code>S-32</code>）。PPKG はパスワード保護をかけることもできる（<code>S-19</code>）。</p>
+
+<p class="tag">対応パラメータ区分：PPG</p>
+
+<h2 id="c12">第12章　Microsoft Deployment Toolkit（MDT）— 提供終了</h2>
+
+<h3>12.1 提供終了の内容</h3>
+<p>Microsoft は<strong>MDT の即時提供終了（immediate retirement）</strong>を公表した。公式記事の最終更新は 2026-01-06 である（<code>S-21</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>サポート</td><td>MDT は<strong>サポート対象外</strong>。更新・修正・セキュリティ更新は提供されない</td></tr>
+<tr><td>ダウンロード</td><td>MDT のダウンロードパッケージは<strong>公式配布チャネルから削除または非推奨化される可能性がある</strong></td></tr>
+<tr><td>新 OS 対応</td><td><strong>新しい Windows リリースに対する将来の互換性更新は提供されない</strong></td></tr>
+<tr><td>既存環境</td><td>既存の MDT 展開は<strong>そのまま動作し続ける</strong>（即時に停止するわけではない）</td></tr>
+<tr><td>移行パス</td><td><strong>他ツールへの直接的なインプレースアップグレードパスは存在しない</strong>。ワークフローを Windows Autopilot または ConfigMgr OSD へ作り替える必要がある</td></tr>
+<tr><td>ConfigMgr 統合</td><td>ConfigMgr との MDT 統合および MDT 単体は<strong>いずれもサポートされない</strong>。タスクシーケンスの破損・変更失敗を避けるため、<strong>MDT のタスクシーケンスステップを削除した後に MDT 統合を削除</strong>することが求められている</td></tr>
+<tr><td>ConfigMgr 側の記録</td><td>非推奨の初回公表：2024 年 12 月／サポート終了：<strong>2025-10-10 以降の最初のリリース</strong></td></tr>
+<tr><td>推奨される次の手順</td><td>(1) MDT から Autopilot または OSD への移行計画、(2) 現行 OS 展開ワークフローの棚卸しと MDT 依存コンポーネントの特定、(3) ConfigMgr 利用者は既存タスクシーケンスの検証、(4) クラウド優先環境は Autopilot 登録オプションの評価、(5) 社内文書・プロセスの更新</td></tr>
+</tbody>
+</table>
+
+<h3>12.2 最終版の技術的到達点</h3>
+<p>参考として、最終版 <strong>MDT ビルド 8456</strong> のサポート範囲は Windows 10 バージョン 1809／1803／1709 とその他のサポート対象 Windows 10、Windows Server 2019／2016 であり、<strong>Windows 10 ARM64 デバイスおよび上記より後にリリースされた Windows バージョンはサポートしない</strong>と明記されている。前提条件は .NET Framework 4.0 と Windows PowerShell 3.0、および最新の Windows ADK と WinPE アドオンであった。アップグレード元としてサポートされるのは MDT ビルド 8450 のみである（<code>S-20</code>）。</p>
+<div class="warn">
+<p><strong>実務上の帰結</strong>：MDT ビルド 8456 は仕様上 Windows 11 をサポートしていない。Windows 11 のキッティングに MDT を使い続けている環境は、公式サポートの範囲外で運用していることになる。移行先は Autopilot 系または ConfigMgr OSD の二択であり、Microsoft は「現行の OS 展開ワークフローを棚卸しし、MDT 依存のコンポーネントを特定する」ことを推奨手順の第 2 項に挙げている（<code>S-21</code>）。</p>
+</div>
+
+<p class="tag">対応パラメータ区分：MDT</p>
+
+<h2 id="c13">第13章　Configuration Manager OSD</h2>
+
+<h3>13.1 位置づけ</h3>
+<p>MDT の提供終了通知において、<strong>「オンプレミス基盤と既存の Configuration Manager 環境を持つ顧客にとって、OSD は完全にサポートされる選択肢である」</strong>と明示されている（<code>S-21</code>）。OSD はタスクシーケンスによって OS 展開・ドライバー投入・アプリ配布・ユーザー状態の移行までを自動化する。</p>
+
+<h3>13.2 外部依存</h3>
+<table class="tbl">
+<thead><tr><th style="width:200px">依存</th><th>要件</th></tr></thead>
+<tbody>
+<tr><td>Windows ADK</td><td>階層最上位サイトのサイトサーバー、各プライマリサイトのサイトサーバー、SMS プロバイダーの各インスタンスに必要。<strong>サイトのインストール前に各サイトサーバーへ手動で導入する</strong>。導入する機能は USMT（SMS プロバイダーには不要）、Windows 展開ツール、WinPE</td></tr>
+<tr><td>USMT</td><td>最上位サイトの ConfigMgr セットアップが USMT パッケージを自動作成する</td></tr>
+<tr><td>WSUS</td><td>ソフトウェア更新ポイントに必要（OS 展開中のソフトウェア更新の適用に必要）</td></tr>
+<tr><td>IIS</td><td>配布ポイント、状態移行ポイント、管理ポイントに必要</td></tr>
+<tr><td>WDS</td><td>PXE 展開に使用できるが、<strong>WDS なしで配布ポイントの PXE レスポンダーを有効化することもできる</strong></td></tr>
+<tr><td>DHCP</td><td>PXE 展開に必須。アクティブなスコープを持つ機能する DHCP サーバーが必要</td></tr>
+<tr><td>デバイスドライバー</td><td>展開先 OS のインストール時と、ブートイメージ内の WinPE 実行時の両方で使用される</td></tr>
+</tbody>
+</table>
+
+<h3>13.3 ADK 版のサポートマトリクス</h3>
+<p>2026-09 時点の公式表では、ConfigMgr 2503／2509／2603 のいずれでも次のとおりである（<code>S-23</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:330px">ADK 版</th><th>2503／2509／2603</th></tr></thead>
+<tbody>
+<tr><td>ADK 10.1.28000.1（2025 年 11 月更新）</td><td><span class="tag na">非サポート</span></td></tr>
+<tr><td>ADK 10.1.26100.2454（2024 年 12 月更新）</td><td><span class="tag ok">サポート</span></td></tr>
+<tr><td>ADK 10.1.26100.1（2024 年 5 月）</td><td><span class="tag ok">サポート</span></td></tr>
+<tr><td>ADK 10.1.25398.1（2023 年 9 月更新）</td><td><span class="tag na">非サポート</span></td></tr>
+<tr><td>ADK for Windows 11 バージョン 22H2（10.1.22621.1）</td><td><span class="tag ok">サポート</span></td></tr>
+<tr><td>ADK for Windows 11 バージョン 21H1（10.1.22000）</td><td><span class="tag ok">サポート</span></td></tr>
+<tr><td>ADK for Windows Server 2022（10.1.20348）</td><td><span class="tag ok">サポート</span></td></tr>
+<tr><td>ADK for Windows 10 バージョン 2004（10.1.19041）</td><td><span class="tag na">非サポート（EOS）</span></td></tr>
+</tbody>
+</table>
+<p>ARM64 OS を ConfigMgr 2403 以降で展開するには <strong>ADK 10.1.26100.X 以降が必須</strong>である。また ADK 10.1.25398.1 の WinPE ブートイメージは、WinPE で VBScript が動作しない・「BitLocker の事前プロビジョニング」タスクが動作しない・UFS ストレージ搭載機（Surface Go 4 など）が動作しないという既知の問題のため<strong>ConfigMgr との併用がサポートされない</strong>（<code>S-23</code>）。</p>
+<p>Windows Server のビルドは対応する Windows クライアントと同じ ADK 要件となる（例：Windows Server 2016 は Windows 10 LTSB 2016 と同一ビルド）。ConfigMgr は古い WinPE をブートイメージとして使用できるが、<strong>その場合コンソールからカスタマイズすることはできない</strong>（<code>S-23</code>）。</p>
+<div class="note">
+<p><strong>ADK 10.1.22000 特有の既知問題</strong>：Windows 11 ベースのブートイメージで「BitLocker の事前プロビジョニング」ステップを使うと TPM の所有に失敗することがある（<code>'TakeOwnership' failed (2147942402)</code>）。回避策として当該ステップの前に <code>reg.exe add HKLM\SOFTWARE\Policies\Microsoft\TPM /v OSManagedAuthLevel /t REG_DWORD /d 2 /f</code> を実行するコマンドラインステップを追加する。<strong>この回避策が必要なのは ADK 10.1.22000 のみ</strong>で、以降の版は影響を受けない（<code>S-23</code>）。</p>
+</div>
+
+<h3>13.4 サイトシステムロールと権限</h3>
+<p>OSD には管理ポイント、配布ポイント、PXE 有効化された配布ポイント、マルチキャスト有効化された配布ポイント、状態移行ポイント（リフレッシュ／サイドバイサイド展開でユーザー状態を保持する場合）、レポートサービスポイントが関係する。セキュリティロール「オペレーティングシステム展開マネージャー」は組み込みで変更できないが、コピーして独自のカスタムロールとして保存できる。直接関係する権限対象はブートイメージパッケージ、デバイスドライバー、ドライバーパッケージ、OS イメージ、OS アップグレードパッケージ、タスクシーケンスパッケージである（<code>S-24</code>）。</p>
+
+<h3>13.5 WDS と DHCP の同居</h3>
+<p>PXE 提供に WDS を使う場合、WDS のインストールには管理者がローカル Administrators グループのメンバーであること、<strong>WDS サーバーが Active Directory ドメインのメンバーまたはドメインコントローラーであること</strong>が必要である。すべての Windows ドメイン／フォレスト構成が WDS をサポートする。プロバイダーをリモートサーバーにインストールする場合は、サイトサーバーとリモートプロバイダーの両方に WDS をインストールする（<code>S-24</code>）。</p>
+<p>DHCP と同居させる場合、UDP <strong>67（DHCP）・69（TFTP）・4011（PXE）</strong>を開放する必要があり、DHCP 認可が必要なサーバーではクライアントポート 68 も開放する。DNS サーバーも WDS の動作に必要である。<strong>DHCP と WDS はどちらもポート 67 を必要とする</strong>ため、同居させる場合はレジストリ <code>HKLM\SYSTEM\CurrentControlSet\Services\WDSServer\Providers\WDSPXE</code> の <code>UseDHCPPorts</code> を 0 にし、<code>WDSUTIL /Set-Server /UseDHCPPorts:No /DHCPOption60:Yes</code> を実行して別ポートで待ち受けさせる。<strong>WDS なしの PXE レスポンダーなら DHCP と同一サーバーに置ける</strong>（<code>S-24</code>）。</p>
+
+<h3>13.6 Autopilot for existing devices タスクシーケンス</h3>
+<p>既存端末を Windows Autopilot のユーザードリブンモードへ移行するための単一のネイティブタスクシーケンスが提供されている。要件は、サポート対象の ConfigMgr カレントブランチ、Intune ライセンスの割り当て、Entra ID P1 または P2、ConfigMgr に OS イメージとして取り込んだサポート対象 Windows、<strong>個人所有デバイスをブロックしない登録制限</strong>である（<code>S-31</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>使用できるプロファイル</td><td>JSON ファイルは<strong>ユーザードリブンの Entra 参加およびユーザードリブンのハイブリッド参加プロファイルのみ</strong>をサポートする。自己展開・事前プロビジョニングは TPM 構成証明を要するため JSON では不可</td></tr>
+<tr><td>ファイル名・文字コード</td><td><strong><code>AutopilotConfigurationFile.json</code> という名前で、ASCII または ANSI</strong>でなければならない。Unicode／UTF-8、または別名で保存すると OOBE は Autopilot の体験にならない</td></tr>
+<tr><td>1 ファイル 1 プロファイル</td><td>構成ファイルに含められるプロファイルは 1 つ。複数使う場合はそれぞれ同名のファイルを別の ConfigMgr パッケージとして作る</td></tr>
+<tr><td>ネットワーク設定タスク</td><td>ウィザードは「ネットワーク設定の適用」を意図的にスキップする（Windows 既定のワークグループ参加になる）。<strong>Sysprep はドメイン参加状態では失敗する</strong>ため</td></tr>
+<tr><td>ハイブリッド参加の扱い</td><td>AD への参加はタスクシーケンスで行わず、<strong>ドメイン参加のデバイス構成プロファイル</strong>を使う。Entra デバイスオブジェクトがまだ無いためグループ対象指定ができず、<strong>「すべてのデバイス」に割り当てる</strong></td></tr>
+<tr><td>既知の問題</td><td>「Windows をキャプチャ用に準備」ステップが <code>sysprep /generalize</code> を実行する際、<strong>Windows が <code>AutopilotConfigurationFile.json</code> を削除する</strong>。回避策は当該ステップを無効化し、<code>C:\Windows\System32\sysprep\sysprep.exe /oobe /reboot</code> を実行するコマンドラインステップを追加すること</td></tr>
+<tr><td>クライアント設置の注意</td><td>ワークグループ端末となるため、<strong><code>SMSMP</code> または <code>SMSMPLIST</code></strong> の指定が必要な場合がある（アプリのインストールや更新の適用タスクを動かすため）</td></tr>
+<tr><td>アプリの投入方針</td><td>タスクシーケンス内でのアプリ投入は可能だが、<strong>Microsoft は「署名イメージ方式」に倣い、Autopilot 後に Intune／共同管理からアプリと構成を適用することを推奨</strong>している（新規端末の利用者と既存端末の利用者で体験を一致させるため）</td></tr>
+<tr><td>enrollmentProfileName</td><td>オンラインの割り当てプロファイルが適用された場合は Autopilot プロファイル名と一致する。JSON のプロファイルが適用された場合は <code>OffilineAutoPilotProfile-&lt;ZtdCorrelationId&gt;</code> となる（公式表記のまま）</td></tr>
+<tr><td>登録済みデバイスの扱い</td><td>通常、対象端末は Autopilot サービスに登録されていない。<strong>既に登録済みなら割り当てプロファイルが優先され、JSON は「オンラインプロファイルがタイムアウトした場合」にのみ適用される</strong></td></tr>
+<tr><td>データ保護</td><td>Windows アップグレード前のユーザーデータ保護には OneDrive の「既知フォルダーの移動（KFM）」を使う</td></tr>
+</tbody>
+</table>
+</div>
+<p>JSON の必須プロパティは <code>CloudAssignedTenantId</code>、<code>CloudAssignedTenantDomain</code>、<code>CloudAssignedOobeConfig</code>（ビットマップ：1=SkipCortanaOptIn、2=OobeUserNotLocalAdmin、4=SkipExpressSettings、8=SkipOemRegistration、16=SkipEula）、<code>CloudAssignedDomainJoinMethod</code>（0=Entra 参加、1=ハイブリッド参加）、<code>CloudAssignedForcedEnrollment</code>（0=不要、1=必須）、<code>ZtdCorrelationId</code>、<code>CloudAssignedAadServerData</code> である。任意プロパティに <code>Version</code> と <code>CloudAssignedDeviceName</code> がある（<code>S-31</code>）。</p>
+
+<h3>13.7 ディスク構成のサポート範囲</h3>
+<p>第5章 5.4 に記載したとおり、ConfigMgr はシンプルボリュームのみをサポートし、スパン・ストライプ・ミラー・パリティの各ボリュームはサポートしない（<code>S-24</code>）。</p>
+
+<p class="tag">対応パラメータ区分：SCC / WDS</p>
+
+<h2 id="c14">第14章　Windows 展開サービス（WDS）と PXE の現状</h2>
+
+<h3>14.1 部分的な非推奨化</h3>
+<p>Windows Server のドキュメントは、<strong>WDS の OS 展開機能が部分的に非推奨（partially deprecated）である</strong>と記載している。内容は次のとおりで、影響範囲の切り分けが極めて重要である（<code>S-25</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:300px">対象</th><th>扱い</th></tr></thead>
+<tbody>
+<tr><td>Windows Server 2022 インストールメディアの <code>boot.wim</code> に依存するワークフロー</td><td><strong>ブロックしない非推奨通知が表示される</strong>が、ワークフロー自体は影響を受けない</td></tr>
+<tr><td>Windows 11 のワークフロー、および将来の Windows Server バージョンでインストールメディアの <code>boot.wim</code> に依存するワークフロー</td><td><strong>ブロックされる</strong></td></tr>
+<tr><td>WDS の PXE ブート</td><td><strong>影響を受けない</strong>。カスタムブートイメージへの PXE ブートは引き続き可能</td></tr>
+<tr><td>ネットワーク共有からのセットアップ実行</td><td>引き続き可能</td></tr>
+<tr><td>Configuration Manager や MDT のようにカスタム <code>boot.wim</code> を使うワークフロー</td><td><strong>影響を受けない</strong></td></tr>
+</tbody>
+</table>
+<p>代替として Microsoft Configuration Manager または MDT が提示されているが、<strong>MDT はその後（2026-01）に提供終了となっている</strong>ため、現実的な代替は ConfigMgr（またはクラウド側の Autopilot）に限られる。</p>
+
+<h3>14.2 Windows Server 2025 における展開関連の状況</h3>
+<p>Windows Server 2025 の「開発終了（no longer in development）」一覧には <strong>WSUS が「活発な開発は終了。既存のすべての機能とコンテンツは引き続き展開に利用可能」</strong>として掲載されている（<code>S-25</code>）。ConfigMgr のソフトウェア更新ポイントは WSUS を前提とするため（<code>S-24</code>）、OSD 環境の中期計画ではこの点を織り込む必要がある。</p>
+<p>また同一覧には <strong>WMIC</strong>（Windows Server 2025 以降は Feature on Demand、将来削除予定）と <strong>VBScript</strong>（FOD として提供、将来削除予定）が含まれる。Windows 11 側では <strong>25H2 で PowerShell 2.0 が削除され、WMIC は機能更新の適用時にアンインストールされる</strong>（<code>S-50</code>）。<strong>キッティングのスクリプト資産が VBScript／WMIC／PowerShell 2.0 に依存している場合は、この時間軸で PowerShell へ移行する必要がある</strong>。ConfigMgr 側でも ADK 10.1.25398.1 の WinPE で VBScript が動作しない事例が既知の問題として記録されている（<code>S-23</code>）。</p>
+
+<p class="tag">対応パラメータ区分：WDS / SCC / UPD</p>
+
+<h2 id="c15">第15章　Windows Autopilot（従来型）の全シナリオ</h2>
+
+<h3>15.1 要件の 4 分類</h3>
+<p>Autopilot の要件はソフトウェア・ネットワーク・ライセンス・構成の 4 つに整理されている（<code>S-26</code>）。</p>
+
+<h4>ソフトウェア</h4>
+<p>サポート対象バージョンの Windows 11 一般提供チャネル、またはサポート対象バージョンの Windows 10。対応エディションは Pro、Pro Education、Pro for Workstations、Enterprise、Education、<strong>Enterprise LTSC</strong>、および <strong>Microsoft Teams Rooms デバイスとして使う場合に限り IoT Enterprise</strong>。<strong>サポートライフサイクルを終えた製品は Autopilot でサポートされない</strong>（手順書に特定バージョンが出てくることはサポート延長を意味しない旨が明記）。HoloLens 2 は Windows Holographic のサポート対象版が必要。</p>
+
+<h4>ネットワーク</h4>
+<p>最小構成は「インターネット DNS 名の名前解決」と「すべてのホストへの<strong>ポート 80（HTTP）・443（HTTPS）・123（UDP／NTP）</strong>の許可」である。個別に必要なサービスは次のとおり。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:250px">サービス</th><th>要件／FQDN</th></tr></thead>
+<tbody>
+<tr><td>Autopilot 展開サービス</td><td><code>https://ztd.dds.microsoft.com</code>、<code>https://login.live.com</code></td></tr>
+<tr><td>NTP</td><td><strong>UDP 123 で <code>time.windows.com</code></strong> に到達できること</td></tr>
+<tr><td>NCSI</td><td><code>*.msftconnecttest.com</code> が DNS で解決でき、HTTP でアクセスできること</td></tr>
+<tr><td>自動診断収集</td><td><code>lgmsapeweu.blob.core.windows.net</code> をブロックしないこと。<strong>診断は 28 日間保持され、その後削除される</strong></td></tr>
+<tr><td>TPM 構成証明（自己展開・事前プロビジョニング）</td><td><code>*.microsoftaik.azure.net</code>。<strong>ファームウェア TPM（Intel／AMD／Qualcomm のみが提供）は起動時に必要な証明書をすべて持たず、初回使用時に製造元から取得する必要がある</strong>。ディスクリート TPM 搭載機は証明書がプリインストール済み。Intel：<code>https://ekop.intel.com/ekcertservice</code>／Qualcomm：<code>https://ekcert.spserv.microsoft.com/EKCertificate/GetEKCertificate/v1</code>／AMD：<code>https://ftpm.amd.com/pki/aia</code></td></tr>
+<tr><td>Windows ライセンス認証</td><td>認証サービスの URL へ到達できること</td></tr>
+<tr><td>到達できなくても処理が継続するもの</td><td>Windows Update（重要な更新は入らない）、Delivery Optimization（P2P なしでクラウドから取得）、診断データ（依存サービスは動作しない）、WNS（通知なし）、Microsoft Store（Store アプリなし）</td></tr>
+<tr><td>プロキシ</td><td><strong>プロキシ設定はプロキシサーバー自身で構成する</strong>。Intune ポリシーによるプロキシ設定の実装は完全にはサポートされず、特権アクセス展開で問題や予期しない挙動を招く可能性がある</td></tr>
+<tr><td>ハイブリッド参加</td><td>ハイブリッド参加を成立させるには<strong>端末が社内ネットワーク上にある必要がある</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>OOBE 中のスマートカード／証明書ベース認証は、<strong>Entra 証明書ベース認証を使う場合はサポートされる</strong>（<code>S-26</code>）。これは device preparation では逆（後述）である。</p>
+
+<h4>ライセンス</h4>
+<p>Microsoft 365 Business Premium、Microsoft 365 F1／F3、Microsoft 365 Academic A1／A3／A5、Microsoft 365 Enterprise E3／E5、Enterprise Mobility + Security E3／E5、Intune for Education、または Entra ID P1／P2 ＋ Intune サブスクリプション（または代替 MDM）のいずれか。<strong>Microsoft 365 サブスクリプションを使う場合も、利用者が端末を Intune に登録できるようライセンスを個々に割り当てる必要がある</strong>。推奨（必須ではない）として Microsoft 365 Apps for enterprise と Windows Subscription Activation が挙げられている（<code>S-26</code>）。</p>
+
+<h4>構成</h4>
+<p>Entra の自動登録（MDM 自動登録）の構成が必要。<strong>一部の展開シナリオでは、最初にサインインする利用者に Entra への参加権限が必要</strong>（自己展開モードのみ例外＝ユーザーレスで動作するため）。任意だが推奨される構成として、Pro から Enterprise への自動昇格（Subscription Activation）と、Entra の会社ブランド化（<strong>正方形ロゴ、サインインページのテキスト、テナント名</strong>が Autopilot の要点。テナント名はテナントのプロパティで別途構成）が挙げられている。<strong>ハードウェア要件は Windows を動かす要件以上のものは無い</strong>（<code>S-26</code>）。</p>
+<div class="warn">
+<p><strong>ハイブリッド参加に関する Microsoft の立場</strong>：「新しいデバイスは Microsoft Entra 参加のクラウドネイティブとして展開することを推奨する。<strong>Windows Autopilot を通じたものを含め、新しいデバイスを Microsoft Entra ハイブリッド参加デバイスとして展開することは推奨されない</strong>」と明記されている（<code>S-26</code>／<code>S-29</code>）。</p>
+</div>
+
+<h3>15.2 デバイス登録（ハードウェアハッシュ）</h3>
+<p>手動登録は「ハードウェアハッシュの収集」と「CSV のアップロード」の 2 段である。ハードウェアハッシュの収集には Windows へ起動する必要があるため、<strong>この手順は主に検証・評価シナリオ向け</strong>と位置づけられている。<strong>デバイス所有者はハードウェアハッシュでのみ自機を登録でき、PKID や tuple といった他の方法は OEM または CSP パートナー経由でのみ利用できる</strong>（<code>S-28</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>ポータルからの手動登録</td><td><strong>CSV で最大 500 台</strong>。次のバッチに進む前に前回の CSV が正常に登録されたことを確認する</td></tr>
+<tr><td>CSV の行数・書式</td><td><strong>最大 500 行</strong>。ヘッダーは <code>Device Serial Number,Windows Product ID,Hardware Hash,Group Tag,Assigned User</code></td></tr>
+<tr><td>CSV の形式制約</td><td>余分な列は不可、引用符は不可、<strong>ANSI 形式のテキストのみ（Unicode 不可）</strong>、ヘッダーは大文字小文字を区別する。<strong>Microsoft Excel で編集・保存してはならない</strong>（Notepad などプレーンテキストエディターを使う）</td></tr>
+<tr><td>必須項目</td><td>シリアル番号とハードウェアハッシュ。Windows 製品 ID はパートナーがアップロードする場合は必須、管理者が直接アップロードする場合は任意。グループタグと割り当てユーザーは任意</td></tr>
+<tr><td>割り当てユーザーの検証</td><td>アップロード時に Microsoft が行う検証は<strong>ドメイン名が有効かどうかのみ</strong>。UPN 個別の検証は行われない。<strong>無効な UPN をアップロードすると、その割り当てを削除するまで端末にアクセスできなくなる可能性がある</strong></td></tr>
+<tr><td>収集方法</td><td>Configuration Manager（既存 Windows 端末のハッシュを自動収集）、PowerShell（<code>Get-WindowsAutopilotInfo.ps1</code>、ローカル CSV 保存または <code>-Online</code> で直接アップロード）、OOBE 中の診断ページ（<strong>Windows 11 のみ</strong>、CTRL+SHIFT+D）、設定アプリの「職場または学校にアクセスする」からのログエクスポート（<code>C:\Users\Public\Documents\MDMDiagnostics</code>）</td></tr>
+<tr><td>PowerShell スクリプトの前提</td><td>2023 年 7 月に AzureAD Graph モジュールから <strong>Microsoft Graph PowerShell モジュール</strong>へ更新された。初回実行時にアプリ登録権限の承認を求められる。リモート実行する場合は WMI の権限と Windows ファイアウォール越しの WMI アクセスが必要</td></tr>
+<tr><td>必要な権限</td><td><strong>Intune 管理者</strong>または<strong>ポリシーとプロファイルマネージャー</strong>。カスタム RBAC ロールを作る場合は「登録プログラム」配下の権限を<strong>4 つのトークン管理オプションを除いてすべて有効化</strong>すればよい。いずれの方法でも Microsoft Intune PowerShell および Microsoft Graph PowerShell エンタープライズアプリの同意が必要</td></tr>
+<tr><td>4K ハードウェアハッシュの扱い</td><td>Intune 経由の 4K ハッシュによる登録は<strong>検証その他の限定的なシナリオでのみ推奨</strong>。理由は（1）審査の緩い無料・安価な Intune アカウントが存在する、（2）4K ハッシュにはデバイス所有者のみが保持すべき機微情報が含まれる。通常は<strong>Microsoft パートナーセンター経由の登録を使う</strong></td></tr>
+<tr><td>OOBE の再起動回数</td><td>OOBE を何度も再起動しすぎると回復モードに入り Autopilot 構成が動かなくなる。言語・地域・キーボードが<strong>同一ページに複数表示される</strong>ことで判別できる（正常時は各ページに分かれている）。<code>HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\UserOOBE</code> の値を <code>1</code> に変更する</td></tr>
+<tr><td>編集できる属性</td><td>アップロード後はデバイス名、グループタグ、ユーザー名（割り当て済みの場合）を編集できる。<strong>デバイス名はハイブリッド参加の展開では無視され、ドメイン参加プロファイル側の名前が使われる</strong></td></tr>
+<tr><td>完全削除</td><td>テナントから完全に削除するには <strong>Intune・Entra ID・Autopilot の 3 つのデバイスレコードをこの順序で削除</strong>する必要がある</td></tr>
+<tr><td>登録エラー</td><td><code>ZtdDeviceAssignedToAnotherTenant</code>（他テナントに登録済み）、<code>ZtdDeviceAlreadyAssigned</code>（同一テナントに登録済み）、<code>ZtdDeviceDuplicated</code>（CSV 内重複。1 件のみ処理され他はエラー）、<code>InvalidZtdHardwareHash</code>（製造元またはシリアル番号が欠落）、<code>StorageError</code>（汎用エラー、時間をおいて再試行）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>15.3 展開プロファイル</h3>
+<p>プロファイルは展開モードを決定し、OOBE をカスタマイズする。<strong>1 テナントあたり最大 350 プロファイル</strong>を作成できる。作成経路は Microsoft 365 管理センター、Intune 管理センター、Intune Graph の 3 つだが、<strong>事前プロビジョニング・自己展開・共同管理のプロファイルは Intune でのみ作成・割り当てできる</strong>（<code>S-27</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:250px">設定</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>すべての対象デバイスを Autopilot に変換</td><td>割り当てグループ内の法人所有の非 Autopilot デバイスを Autopilot 展開サービスに登録する（個人所有デバイスは登録されない）。<strong>処理には 48 時間を見込む</strong>。端末の登録解除とリセット後は Autopilot が再度登録する。この方法で登録した後は、設定を無効化してもプロファイル割り当てを削除してもサービスから削除されず、<strong>デバイスを直接削除する必要がある</strong>。また<strong>既存のハイブリッド参加デバイスを Entra 参加デバイスへ自動変換するものではない</strong>（登録のみを行う）</td></tr>
+<tr><td>展開モード</td><td><strong>ユーザードリブン</strong>（端末が登録する利用者に紐づく。利用者資格情報が必要）または<strong>自己展開</strong>（利用者と紐づかない。ユーザーベースのコンプライアンスポリシーは適用されず、デバイス対象のポリシーのみ適用）。選択したモードで<strong>淡色表示される項目は現時点でサポートされていない</strong>ことを意味する</td></tr>
+<tr><td>参加方法</td><td>「Microsoft Entra 参加済み」を選択（ハイブリッドは別プロファイル）</td></tr>
+<tr><td>診断データの既定</td><td><strong>OOBE 中の「診断データ」設定の既定値は「完全（Full）」</strong>である</td></tr>
+<tr><td>プライバシー設定の非表示</td><td>非表示にすると<strong>位置情報サービスが既定で無効になる</strong>。必要な場合は Intune など MDM のポリシーで有効化する</td></tr>
+<tr><td>アカウント変更オプションの非表示</td><td>サインインページとドメインエラーページでアカウント変更の選択肢を出さない。<strong>Entra ID の会社ブランド化の構成が前提</strong></td></tr>
+<tr><td>ユーザーアカウントの種類</td><td>管理者または標準ユーザー。管理者にする場合は<strong>ローカル Administrators グループに追加する方式</strong>であり、既定の管理者として有効化するものではない</td></tr>
+<tr><td>事前プロビジョニングの許可</td><td>「いいえ」に設定しても、<strong>OOBE 中に Windows キーを 5 回押すと事前プロビジョニングの経路には入れる</strong>。ただし Intune が設定を強制するため <code>0x80180005</code> で失敗する</td></tr>
+<tr><td>言語（地域）・キーボードの自動構成</td><td>すべての展開モードで利用可能。<strong>言語とキーボードの設定にはイーサネット接続が必要</strong>で、Wi-Fi はサポートされない（Wi-Fi 接続の確立に言語・ロケール・キーボードの選択が必要になるため）</td></tr>
+<tr><td>デバイス名テンプレート</td><td>Entra 参加が前提。<strong>15 文字以内</strong>、英字・数字・ハイフンのみ、<strong>すべて数字は不可</strong>。<code>%SERIAL%</code>（ハードウェア固有のシリアル番号）、<code>%RAND:x%</code>（x 桁の乱数）を使用可。<strong>ハイブリッドデバイスではドメイン参加プロファイルで接頭辞のみ指定できる</strong></td></tr>
+<tr><td>割り当て</td><td>「すべてのデバイス」を使う場合、<strong>除外はサポートされない</strong>。すべてのデバイスを対象にしつつ除外しようとすると割り当ての問題が起き、デバイスハッシュの再アップロードが必要になる場合がある</td></tr>
+<tr><td>割り当て完了の確認</td><td>プロファイル状態が <strong>未割り当て → 割り当て中 → 割り当て済み</strong>と遷移し、デバイスのプロパティで<strong>「割り当て日」が入っていること</strong>を確認してから展開する。所要時間はグループ・メンバーシップルール・ハッシュ・サービス・回線に依存し一定しない</td></tr>
+<tr><td>プロファイルの競合</td><td>1 グループに複数プロファイルが割り当てられている場合、<strong>最も古く作成されたプロファイル</strong>が適用される。該当がなく既定プロファイル（すべてのデバイス対象）があればそれが適用される</td></tr>
+<tr><td>編集の反映</td><td>プロファイルの変更は割り当て済みデバイスに適用されるが、<strong>既に Intune に登録済みの端末には、リセットして再登録するまで反映されない</strong></td></tr>
+<tr><td>未割り当ての挙動</td><td>Autopilot 登録済みでプロファイル未割り当ての端末は<strong>既定の Autopilot プロファイルを受け取る</strong>。Autopilot を通したくない端末は登録を削除する（仕様である旨が明記）</td></tr>
+<tr><td>展開レポート</td><td>データは<strong>展開後 30 日間</strong>利用可能（プレビュー）。新しい Intune 登録イベントのみが記録対象で、<strong>登録を維持するリセットや事前プロビジョニングのユーザー部分は記録されない</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>15.4 事前プロビジョニング（Pre-provisioning）</h3>
+<p>プロビジョニング処理を「技術者フロー（時間のかかる部分を情報システム部門・パートナー・OEM が実施）」と「ユーザーフロー」に分割する方式である。Entra 参加とハイブリッド参加のユーザードリブンシナリオの上に構築される。要件は次のとおり（<code>S-29</code>）。</p>
+<ul>
+  <li>サポート対象バージョンの Windows、<strong>Pro／Enterprise／Education</strong> エディション、Intune サブスクリプション</li>
+  <li><strong>TPM 2.0 とデバイス構成証明をサポートする物理デバイス。仮想マシンはサポートされない</strong>（自己展開の機能を使うため）</li>
+  <li>ネットワーク接続。<strong>無線を使う場合は接続前に地域・言語・キーボードの選択が必要</strong></li>
+  <li><strong>ESP プロファイルがデバイスに割り当てられていること</strong></li>
+</ul>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>技術者フローの起動</td><td>最初の OOBE 画面（言語選択・ロケール選択・Entra サインインのいずれか）で「次へ」を押さず、<strong>Windows キーを 5 回押す</strong>→「Windows Autopilot provisioning」→「続行」</td></tr>
+<tr><td>表示情報</td><td>割り当てプロファイル、組織名、割り当てユーザー（あれば）、<strong>デバイス固有 ID を含む QR コード</strong>。QR コードから Intune 上の端末を特定し、ユーザー割り当てやグループ追加などの構成変更ができる。変更後は「更新」で再取得する</td></tr>
+<tr><td>完了後</td><td>成功画面に経過時間が表示され、「Reseal」でシャットダウンして利用者へ発送する。<strong>成功画面は登録の成功を示すものであり、技術者フローの完了を必ず示すものではない</strong>（ESP を無効にしていると、ソフトウェアと構成の適用完了前に Reseal ボタンが出る）</td></tr>
+<tr><td>失敗時</td><td>エラー画面に同じ情報と経過時間が表示され、診断ログを取得してからリセットしてやり直す</td></tr>
+<tr><td>ユーザーフローまでの待機</td><td><strong>技術者フローの後、少なくとも 90 分待つ</strong>（フロー間でトークンが適切に更新されるようにするため）。検証環境で 90 分以内にユーザーフローを実行すると問題が出る</td></tr>
+<tr><td>ユーザーフローの実施期限</td><td><strong>技術者フロー完了後 6 か月以内</strong>。6 か月を超えると Intune 管理エンジン（IME）が使う証明書が失効し、Win32 アプリの検出エラー（<code>detection state: NotComputed</code>）などが発生する</td></tr>
+<tr><td>コンプライアンス</td><td>ユーザーフロー中に Entra ID のコンプライアンスがリセットされる。技術者フロー後は準拠と表示されても、<strong>ユーザーフロー開始後に非準拠になることがある</strong>。再評価と更新に十分な時間を確保する</td></tr>
+<tr><td>デバイス ESP の再実行</td><td>ユーザーフロー中に<strong>デバイス ESP が再実行され、デバイス ESP とユーザー ESP の両方が動く</strong>。これにより技術者フェーズ後に割り当てられたポリシーもインストールできる</td></tr>
+<tr><td>再登録</td><td><strong>初回展開後に自動で再登録できない</strong>。Intune のデバイスレコードを削除する必要がある</td></tr>
+<tr><td>ハイブリッド参加時の特性</td><td>技術者フローは<strong>利用者のオンプレミスドメイン基盤へのアクセスを必要としない</strong>。再起動を後回しにし、ドメインコントローラーへの接続が期待される時点より前に Reseal するため。ドメインネットワークへの接触は利用者が開梱した時点で発生する</td></tr>
+<tr><td>アプリの適用範囲</td><td>技術者フェーズでは<strong>デバイス対象のすべてのアプリ</strong>と、<strong>割り当てユーザー宛のデバイスコンテキストアプリ</strong>がインストールされる。割り当てユーザーがいない場合はデバイス対象のみ。他のユーザー対象ポリシーは利用者のサインインまで適用されない</td></tr>
+<tr><td>Win32／LOB 混在</td><td><strong>同一デバイスに Win32 と LOB アプリの両方を対象指定しないこと</strong>。両方必要な場合は Autopilot device preparation の使用を検討する</td></tr>
+<tr><td>その他の既知の制約</td><td>技術者フロー中に Microsoft アカウントサインインアシスタント（wlidsvc）が無効だと、Entra サインインの選択肢が出ず、EULA 受諾とローカルアカウント作成を求められる場合がある。<strong>LAPS ポリシーは技術者フローでは適用されず、ユーザーフェーズ開始まで適用されない</strong>。ESP 失敗後に「リセット」ボタンを押すと再試行時に TPM 構成証明が失敗することがある</td></tr>
+<tr><td>ハイブリッド参加の新しい既知問題</td><td>2026-09-01 追加：割り当てたポリシーがクライアント DM スタックでのポリシー競合解決のためにドメインコントローラーへの接続を要求する場合、技術者フローが失敗しうる（<code>0x800706FD</code>）。<strong>これは仕様上の制限</strong>で、回避策は「DC 接続を要求するポリシーを割り当てない」または「DC への通信経路があるネットワークで事前プロビジョニングする」</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>15.5 自己展開モード（Self-deploying）</h3>
+<p>利用者の操作をほぼ不要にするモードで、キオスク・デジタルサイネージ・共用端末を想定している。イーサネット接続なら操作は不要、Wi-Fi の場合は言語・ロケール・キーボードの選択とネットワーク接続のみ必要（<code>S-30</code>）。</p>
+<ul>
+  <li><strong>Entra 参加のみサポート。ハイブリッド参加はサポートされない。</strong></li>
+  <li><strong>TPM 2.0 ハードウェアでデバイスをテナントへ認証するため、TPM 2.0 のない端末では使えない</strong>。デバイス構成証明のサポートも必要。<strong>Hyper-V の仮想 TPM を含め仮想マシンで試みると <code>0x800705B4</code> のタイムアウトで失敗する</strong>。</li>
+  <li>ESP を使ってプロビジョニング完了までアクセスを止める。</li>
+  <li><strong>Intune は自己展開モードでプライマリユーザーを自動設定しない</strong>。このため利用者による BitLocker 回復キーのセルフサービス取得や、ユーザー割り当てソフトウェアの会社ポータルからのインストールといった機能が動かない。必要なら管理センターで後から手動設定する。</li>
+  <li><strong>キオスク展開で Exchange ActiveSync（EAS）ポリシーを自己展開モードで配ると自動サインオン機能が失敗する。</strong></li>
+  <li>初回展開後に自動で再登録できない（Intune のデバイスレコード削除が必要）。</li>
+  <li>OOBE 中に重要な更新が検出されると自動的にインストールされ、必要に応じて再起動する。</li>
+  <li>エラーコード：<code>0x800705B4</code>（TPM 2.0 非対応・仮想マシン）、<code>0x801c03ea</code>（TPM 構成証明失敗によりデバイストークンでの Entra 参加が失敗）、<code>0xc1036501</code>（Entra ID に複数の MDM 構成があり自動 MDM 登録ができない）。</li>
+</ul>
+
+<h3>15.6 Autopilot Reset</h3>
+<p>端末を「業務利用可能な状態」へ戻す機能。個人ファイル・アプリ・設定を削除し、元の設定・地域・言語・キーボードを再適用し、<strong>Entra ID の ID 接続と Intune の管理接続を維持する</strong>（<code>S-32</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>保持される情報</td><td>Wi-Fi 接続情報、以前適用された PPKG、リセット開始時に USB にある PPKG、Entra デバイスメンバーシップと MDM 登録情報、SCEP 証明書</td></tr>
+<tr><td>ブロック動作</td><td>これらの情報が復元されるまで（PPKG の再適用を含む）デスクトップへのアクセスをブロックする。MDM 登録済みなら<strong>MDM 同期の完了まで</strong>ブロックする</td></tr>
+<tr><td>非対応</td><td><strong>Entra ハイブリッド参加デバイスと Surface Hub はサポートされない</strong>。完全なワイプが必要で、<strong>ハイブリッドデバイスの完全リセット後は再展開可能になるまで最大 24 時間かかる場合がある</strong>（再登録で短縮可能）</td></tr>
+<tr><td>ローカルリセットの前提</td><td><code>CredentialProviders/DisableAutomaticReDeploymentCredentials</code> ポリシーの構成が必要（<strong>既定では無効</strong>＝誤操作防止のため）。設定経路は MDM（Intune ではデバイスの制限＞全般＞Autopilot Reset＝許可）、Windows Configuration Designer（値 <code>0</code>）、Set up School PCs アプリ</td></tr>
+<tr><td>ローカルリセットの操作</td><td>ロック画面で <strong>CTRL+Win+R</strong> → ローカル管理者資格情報でサインイン。PPKG を使う場合は USB を挿してから開始する</td></tr>
+<tr><td>リモートリセットの前提</td><td>MDM 管理下かつ Entra 参加。Intune では<strong>Intune サービス管理者ロール</strong>が必要。操作は「デバイス」→「すべてのデバイス」→対象選択→「詳細」→「Autopilot Reset」</td></tr>
+<tr><td>プライマリユーザーの扱い</td><td>ローカルリセットでは<strong>プライマリユーザーと Entra デバイス所有者は更新されない</strong>（手動更新が必要）。リモートリセットでは<strong>削除され、次にサインインした利用者が設定される</strong>。共用デバイスはリセット後も共用のまま</td></tr>
+<tr><td>WinRE の前提</td><td>WinRE が正しく構成・有効化されていること。開始前にチェックが入り、無効だと即座に失敗して <code>ERROR_NOT_SUPPORTED (0x80070032)</code> がログに出る。<code>reagentc.exe /enable</code> で有効化する</td></tr>
+<tr><td>既知の問題</td><td>Intune ポリシーでローカルアカウントに「ネットワーク経由でのこのコンピューターへのアクセスを拒否する」を設定していると、<strong>ローカル管理者がローカル Autopilot Reset を開始できない</strong>（2026-01-16 追加、調査中）。また、リセット後の ESP では必須アプリが追跡されず、利用者がデスクトップに到達した後にインストールされる（2024-05-17 追加）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>15.7 その他の既知の問題（抜粋）</h3>
+<ul>
+  <li><strong>BitLocker が 128 ビットになる</strong>：未登録デバイスの Autopilot 展開で、管理者が 256 ビット暗号化を構成していても競合状態により 128 ビットが既定になる場合がある。256 ビットが必要な場合は<strong>デバイスを Autopilot に登録すること</strong>が推奨されている（2024-07-08 追加、調査中）。</li>
+  <li><strong>展開レポートは 50 件ずつ</strong>：Autopilot 展開レポートと AutopilotEvents Graph API は 1 度に 50 件しか返さない。<code>skipToken</code> またはエクスポート API（<code>AutopilotV1DeploymentStatus</code>）を使う。レポートは<strong>4 時間以内に成否が届かないと自動的に「失敗」へ更新される</strong>。<strong>列のソートは現在サポートされていない</strong>。</li>
+  <li><strong>キーボード自動構成の不具合</strong>：言語（地域）に基づくキーボード言語の自動構成が OS の既知問題で適用されない場合がある。KB5072033 以降で解消。</li>
+  <li><strong>ハイブリッド参加のタイムアウト</strong>：<code>0x80004005</code> のタイムアウトが 25H2＝KB5065789、24H2＝KB5065426、23H2＝KB5070312 以降で解消。</li>
+  <li><strong>ハイブリッド参加で OOBE 中の品質更新が入らない</strong>：ESP プロファイルで「OOBE 更新を許可」を構成している場合、OOBE 中の品質更新スキャンがタイムアウトすることがある。KB5079473 以降で解消。</li>
+  <li><strong>ハイブリッド参加のデバイス重複</strong>：Autopilot 登録時に Entra デバイスオブジェクトが先行作成され、ハイブリッド参加で別のオブジェクトが作られるため<strong>仕様として重複エントリが生じる</strong>。コンプライアンス状態が一時的に「N/A」となり、デバイスベースの条件付きアクセスと競合しうる（利用者のサインインで解消）。</li>
+  <li><strong>条件付きアクセスの除外</strong>：利用規約を要求する CA ポリシーからは Intune 登録アプリを除外する必要がある（サポートされないため）。「すべてのアプリをブロックし例外リストのみ許可」＋「例外リストのアプリに準拠デバイスを要求」という構成では、例外リストに <strong>Microsoft Intune Enrollment</strong> と <strong>Microsoft Intune</strong> を含める。すべてのクラウドアプリに準拠デバイスを要求する場合は、循環依存を避けるため既定で Microsoft Intune Enrollment が除外される。BitLocker 準拠のような CA では<strong>再起動まで BitLocker とセキュアブートの状態が取得されない</strong>ため猶予期間が必要（最短 0.25 日）。</li>
+  <li><strong>ADFS 環境</strong>：ユーザードリブンでユーザーを事前割り当てしていても、<strong>ADFS を使う場合はユーザー名の強制が効かず、別の利用者がサインインできる</strong>（クラウドネイティブアカウントなら強制される）。</li>
+  <li><strong>管理者権限が付与されない</strong>：ハイブリッド参加のユーザードリブンで、既に管理者権限を持つ別アカウント（スクリプトやポリシーで作成したローカルアカウントなど）がある場合に発生する。<strong>Autopilot 完了後までアカウントを作成しないこと</strong>。</li>
+  <li><strong>実時間クロックのずれ</strong>：数分以上ずれていると TPM 構成証明や ESP がタイムアウトする。OOBE 開始時点でネットワーク接続し <code>w32tm /resync /force</code> を実行する。</li>
+  <li><strong>非アクティブな Intune Connector for AD</strong>は、管理者の操作なしに<strong>30 日の非アクティブ後に自動的にクリーンアップされる</strong>。</li>
+  <li><strong>TPM 構成証明の個別問題</strong>：Infineon SLB9672（ファームウェア 15.22）、AMD ASP ファームウェア TPM（<code>0x80070490</code>）、Intel Tiger Lake（Windows 10 21H2 は KB5007253 以降が必要）、ST Micro／Nuvoton の RSA 3072 ビット対応最新 TPM など、OEM 側の更新を要する事例が複数記録されている。<code>0x81039024</code> は TPM の既知の脆弱性検出による失敗であり、TPM ファームウェアの更新が必要。</li>
+  <li><strong>ESP プロファイルのブロックアプリ</strong>：<strong>ユーザー対象の ESP プロファイルに指定したブロックアプリはデバイス ESP では無視される</strong>（サービスがユーザー ID を知らないため）。回避策は既定 ESP プロファイル（全ユーザー・全デバイス対象）にブロックアプリ一覧を置くこと。恒久対策は<strong>ESP プロファイルをデバイスグループに割り当てる</strong>こと。</li>
+</ul>
+<p>（出典：<code>S-33</code>）</p>
+
+<p class="tag">対応パラメータ区分：APT / ESP / SEC</p>
+
+<h2 id="c16">第16章　Autopilot device preparation とデバイス関連付け</h2>
+
+<h3>16.1 位置づけと従来型との差</h3>
+<p>Autopilot device preparation は「シンプル・高速・観測可能・信頼できる」を目標に据えた改良版のプロファイル体験である。OEM 最適化版の Windows をそのまま使い、<strong>再イメージせずに既存の Windows インストールを「業務利用可能な状態」へ変換する</strong>（<code>S-34</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:210px">観点</th><th>従来型 Autopilot</th><th>device preparation</th></tr></thead>
+<tbody>
+<tr><td>参加方式</td><td>Entra 参加／ハイブリッド参加</td><td><strong>Entra 参加のみ</strong></td></tr>
+<tr><td>グループ化</td><td>動的デバイスグループ等</td><td><strong>登録時グループ化</strong>（登録時に既定のデバイスセキュリティグループへ追加）</td></tr>
+<tr><td>ESP</td><td>使用する</td><td><strong>使用しない</strong>（このため ESP 依存の設定は適用されない）</td></tr>
+<tr><td>Win32 と LOB の混在</td><td>非推奨（TrustedInstaller の競合で失敗しうる）</td><td><strong>サポートされる</strong></td></tr>
+<tr><td>OOBE 中の品質更新</td><td>ESP の設定で制御可能</td><td><strong>ESP を使わないため設定が適用されず、OOBE 中に月例セキュリティ更新をインストールできない</strong></td></tr>
+<tr><td>スマートカード／CBA</td><td>Entra CBA はサポート</td><td><strong>OOBE 中のスマートカード／証明書ベース認証はサポートされない</strong></td></tr>
+<tr><td>利用者の既定権限</td><td>プロファイル設定に依存</td><td><strong>既定で標準ユーザー</strong>（管理者にもできる）</td></tr>
+<tr><td>進捗表示</td><td>ESP のタスク一覧</td><td><strong>パーセント表示</strong>のシンプルな画面</td></tr>
+<tr><td>レポート</td><td>展開レポート（30 日、50 件単位）</td><td><strong>ほぼリアルタイム</strong>。アプリ・PowerShell スクリプトの状態と展開時間を含む</td></tr>
+<tr><td>政府向けクラウド</td><td>—</td><td><strong>GCC High／DoD をサポート</strong>（ただし Windows 365 Flex の共有モードは現時点で非対応）</td></tr>
+</tbody>
+</table>
+
+<h3>16.2 要件</h3>
+<p>OS は <strong>Windows 11 バージョン 24H2 以降</strong>、または <strong>23H2／22H2 で KB5035942 以降</strong>が適用済みであること。2024 年 4 月以降のインストールメディアには KB5035942 が含まれる。<strong>OEM 出荷機に最小必須更新が入っているかを OEM に確認すること</strong>、インストールメディアから入れる場合はメディアに当該更新が入っていることを確認することが明記されている（<code>S-35</code>）。</p>
+<p>Windows 365 Cloud PC では 24H2 は KB5052093 以降、23H2／22H2 は KB5035942 以降。イメージギャラリーのイメージは更新済みだが、<strong>カスタムイメージを作る場合は 24H2 なら 2025 年 3 月以降、23H2／22H2 なら 2025 年 3 月以降のメディアを使う</strong>（<code>S-35</code>）。</p>
+<p>対応エディションは Pro、Pro Education、Pro for Workstations、Enterprise、Education、<strong>Enterprise LTSC</strong>。ネットワーク要件は従来型とほぼ同じだが、<strong>Autopilot 展開サービスとして必要な URL は <code>https://login.live.com</code> のみ</strong>と記載されている（従来型は <code>ztd.dds.microsoft.com</code> も必要）。ライセンス要件は従来型と同一（<code>S-35</code>）。</p>
+<p>管理者に必要な Intune RBAC 権限は、デバイス構成（読み取り・削除・割り当て・作成・更新）、登録プログラム（<strong>登録時デバイスメンバーシップ割り当て</strong>）、管理対象アプリ（読み取り）、モバイルアプリ（読み取り）、組織（読み取り）である（<code>S-35</code>）。</p>
+
+<h3>16.3 device preparation ポリシーの設定値</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:250px">設定</th><th>値・制約</th></tr></thead>
+<tbody>
+<tr><td>展開モード</td><td>ユーザードリブン（自動モードは Windows 365 向け）</td></tr>
+<tr><td>展開の種類</td><td>単一ユーザー（Single user）</td></tr>
+<tr><td>参加の種類</td><td>Microsoft Entra 参加済み</td></tr>
+<tr><td>ユーザーアカウントの種類</td><td>標準ユーザーまたは管理者。<strong>既定では Entra 登録時に利用者がデバイスの Administrators グループへ自動追加されるが、標準ユーザーを選ぶと展開完了前に Administrators グループから削除される</strong></td></tr>
+<tr><td>インストールエラー表示までの許容時間</td><td><strong>15〜720 分の整数</strong>。<strong>この値は展開全体に対するもの</strong>で、個々のアプリやスクリプトに対するものではない</td></tr>
+<tr><td>カスタムエラーメッセージ</td><td>失敗時に利用者へ表示する文言</td></tr>
+<tr><td>複数回試行後にセットアップのスキップを許可</td><td>はい／いいえ。「はい」にすると「Continue anyway」ボタンが追加され、展開を失敗させたままサインインしてデスクトップへ進める</td></tr>
+<tr><td>診断へのリンクを表示</td><td>はい／いいえ。失敗画面から診断ログを取得できる</td></tr>
+<tr><td>デバイスグループ</td><td>ポリシーで指定する<strong>デバイスグループ</strong>（ユーザーグループではない）。ポリシー自体の割り当て先は<strong>ユーザーグループ</strong></td></tr>
+<tr><td>アプリ</td><td><strong>最大 25 個</strong>の管理対象アプリ。対応形式は LOB、Win32、Microsoft Store（<strong>WinGet をサポートする Store アプリのみ</strong>）、Microsoft 365、Enterprise App Catalog。<strong>Win32 と LOB の同一展開はサポートされる</strong>。アプリはデバイスセキュリティグループに割り当て、<strong>System コンテキストでインストールするよう構成</strong>する（OOBE 中はサインイン中のユーザーがいないため）</td></tr>
+<tr><td>スクリプト</td><td><strong>最大 10 個</strong>の PowerShell スクリプト。デバイスセキュリティグループに割り当て、<strong>「ログオン資格情報を使用してこのスクリプトを実行する」を「いいえ」にして System コンテキストで実行</strong>する</td></tr>
+<tr><td>ポリシーの同期</td><td>デバイスグループに割り当てられたポリシーは同期されるが、<strong>device preparation は展開中にポリシーが適用されたかどうかを追跡しない</strong>。適用は展開中または展開後のいずれかになる</td></tr>
+<tr><td>選択外のアプリ・スクリプト</td><td>デバイスグループに割り当てられていてもポリシーで選択していないものは、<strong>device preparation の展開完了後に配信される</strong></td></tr>
+<tr><td>関連付け済みデバイス限定の設定</td><td><strong>言語（地域）、キーボードの自動構成、ライセンス条項の非表示、プライバシー設定の非表示、アカウント変更オプションの非表示、デバイス名テンプレート</strong>は<strong>関連付け（device association）されたデバイスでのみ有効</strong>。法人識別子のみで登録したデバイスには効かない。アプリとスクリプトの設定はすべての展開に適用される</td></tr>
+<tr><td>デバイス名テンプレート</td><td>接頭辞＋<code>%RAND:4%</code>（4 桁の乱数）または <code>%SERIAL%</code>。<strong>名前は最大 63 文字</strong>（従来型 Autopilot の 15 文字とは異なる）、英字・数字・ハイフン、数字のみは不可</td></tr>
+<tr><td>Wi-Fi 時の挙動</td><td>OOBE で Wi-Fi を使う場合、<strong>言語とキーボードの選択画面は非表示にならない</strong></td></tr>
+<tr><td>ポリシーの優先順位</td><td>複数割り当て時は優先順位の最も高いもの（番号が小さいもの）が適用される。<strong>デバイス割り当てとユーザー割り当てが競合する場合はデバイス割り当てが優先</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p>（出典：<code>S-36</code>。Pro エディションでは関連付け済みデバイスに対して「個人アカウント／職場または学校アカウント」ページが既定で非表示になる（<code>S-37</code>）。）</p>
+
+<h3>16.4 法人識別子（corporate identifiers）</h3>
+<p>device preparation は Intune の法人識別子機能をサポートし、Windows デバイスの識別子（シリアル番号・製造元・モデル）を事前アップロードして信頼できる端末のみを通すことができる。<strong>ただし法人識別子が必要になるのは、Intune の登録制限で個人所有デバイスの登録をブロックしている場合のみ</strong>である（<code>S-34</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>Windows の識別子形式</td><td><strong>製造元・モデル・シリアル番号の 3 点セット</strong>（<code>Microsoft,surface 5,01234567890123</code> 形式）。IMEI・シリアル番号単独は Windows では非サポート。ピリオドは除去する。<strong>CSV に device details 列は現在サポートされない</strong></td></tr>
+<tr><td>CSV の上限</td><td><strong>1 ファイルあたり 5,000 行または 5 MB のいずれか先に達するまで</strong>。ヘッダーは付けない。1 ファイルに 1 種類の識別子のみ</td></tr>
+<tr><td>ファイル数の上限</td><td>管理センターからアップロードできるのは <strong>Windows 法人識別子で最大 10 CSV ファイル</strong>。それ以上は PowerShell または Graph API を使う</td></tr>
+<tr><td>対応 OS ビルド</td><td>Windows 11 バージョン 22H2 以降で KB5035942（22621.3374／22631.3374）以降、Windows 10 バージョン 22H2 で KB5039299（19045.4598）以降。<strong>これより古いビルドではモデルと製造元のプロパティを取得できず「不明」と表示される</strong></td></tr>
+<tr><td>適用タイミング</td><td><strong>Windows の法人識別子は登録時にのみ適用される</strong>。登録後の所有種別は既存の Windows のロジックで決まる。変更するには管理センターで手動調整する</td></tr>
+<tr><td>登録後の状態</td><td>法人識別子を追加すると、<strong>3 つすべてが一致した端末を法人所有、それ以外のすべてを個人所有としてマークする</strong>（登録時のみ）。device preparation プロファイル経由の登録は、法人識別子がない場合は「法人所有だが個人所有の登録制限でブロックされる」、ある場合は「識別子で定義されていなければ個人所有」となる</td></tr>
+<tr><td>取得スクリプト</td><td><code>(Get-WmiObject -Class Win32_ComputerSystem | ForEach-Object {$_.Manufacturer, $_.Model, (Get-WmiObject -Class Win32_BIOS).SerialNumber -join ',' })</code></td></tr>
+<tr><td>権限</td><td>ポリシーとプロファイルマネージャー、または Intune 管理者</td></tr>
+<tr><td>削除の影響</td><td><strong>登録済みデバイスの法人識別子を削除しても、そのデバイスの所有種別は変わらない</strong></td></tr>
+</tbody>
+</table>
+
+<h3>16.5 デバイス関連付け（device association）</h3>
+<p>デバイス関連付けは、端末が MDM に登録される<strong>前</strong>に、<strong>UEFI ファームウェアへテナント親和性マーカーを書き込む</strong>ことで端末と組織を結び付ける機能である。TPM によるハードウェア構成証明と暗号的検証で端末 ID を登録前に検証する（<code>S-37</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:150px">操作</th><th style="width:190px">実施者</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>事前関連付け（Pre-associate）</td><td>Intune の管理者</td><td>UEFI への書き込み前に、TPM 裏付けの関連付けを作る意図を中央サービスに保存する。OOBE でエクスポートしたデバイス情報の CSV をアップロードし、必要なら device preparation ポリシーを割り当てる</td></tr>
+<tr><td>関連付け（Associate）</td><td>自動（事前関連付け後に技術者が起動、または OOBE でネットワークに接続した時点）</td><td>期待される TPM 裏付け ID を提示していることを検証し、テナント親和性情報を含むマーカーを UEFI に書き込む</td></tr>
+<tr><td>関連付けの解除</td><td>管理者・OEM ベンダー・パートナー</td><td>端末上で PowerShell スクリプトを実行し、UEFI ストレージからマーカーを削除する</td></tr>
+</tbody>
+</table>
+<p><strong>得られる効果</strong>は、(1) 簡素化された OOBE（言語・キーボード・ライセンス・プライバシーページの事前構成）、(2) 登録前のデバイス名適用、(3) <strong>デバイス単位のポリシー適用</strong>（誰がサインインしても正しいポリシーが当たる。1 人の利用者が複数端末をそれぞれ別ポリシーで登録できる）、(4) <strong>自動的な法人所有マーク</strong>（個人所有デバイスの登録制限でブロックされず、法人識別子のアップロードが不要になる）、(5) 登録の安全性向上である（<code>S-37</code>）。</p>
+<div class="warn">
+<p><strong>現リリースの制限</strong>：<strong>Intune からの関連付け解除はサポートされない</strong>。解除するには端末上で関連付け情報をクリアする。また<strong>Windows 365 デバイスには適用されない</strong>（既に信頼された法人デバイスとしてマークされているため）（<code>S-37</code>）。</p>
+</div>
+
+<h3>16.6 従来型 Autopilot 登録との優先関係</h3>
+<p>端末が Autopilot デバイスとして登録されている場合、どちらの展開が動くかは<strong>関連付け状態</strong>で決まる（<code>S-34</code>／<code>S-36</code>）。</p>
+<ul>
+  <li><strong>テナントに関連付けられていない</strong>：Autopilot 登録が優先し、従来型 Autopilot の展開が動く。</li>
+  <li><strong>テナントに関連付けられている</strong>：デバイス関連付けが優先し、device preparation の展開が動く。</li>
+  <li>関連付けせずに登録済みデバイスで device preparation を動かしたい場合は、<strong>先に Autopilot 登録を解除する</strong>。</li>
+</ul>
+
+<p class="tag">対応パラメータ区分：ADP / INT</p>
+
+<h2 id="c17">第17章　Intune 登録と登録ステータスページ（ESP）</h2>
+
+<h3>17.1 ESP の役割と設定値</h3>
+<p>ESP は Windows 端末を登録して初回サインインする利用者にプロビジョニングの進行状況を表示し、<strong>必要なポリシーとアプリがすべて入るまでデバイスの使用をブロックする</strong>ように構成できる。Entra 参加の既定 OOBE と、あらゆる Autopilot シナリオで展開できる。内部的には <code>EnrollmentStatusTracking</code> CSP と <code>FirstSyncStatus</code> CSP でアプリのインストールを追跡する（<code>S-38</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:290px">設定</th><th>既定値・選択肢と注意</th></tr></thead>
+<tbody>
+<tr><td>作成できるプロファイル数</td><td><strong>1 テナントあたり最大 51（既定 1 ＋ 50）</strong></td></tr>
+<tr><td>アプリとプロファイルの構成進行状況を表示</td><td>はい／いいえ。「いいえ」なら ESP は表示されない</td></tr>
+<tr><td>インストールが指定分数を超えたらエラーを表示</td><td><strong>既定のタイムアウトは 60 分</strong>。アプリのインストールに時間がかかる場合は大きい値にする</td></tr>
+<tr><td>制限時間／エラー時のカスタムメッセージ</td><td>いいえの場合の既定文は「Setup could not be completed. Please try again or contact your support person for help.」</td></tr>
+<tr><td>ログ収集と診断ページの有効化</td><td>推奨は「はい」。「はい」でエラー時にログ収集ボタンが表示され、<strong>Windows 11 では Autopilot 診断ページが表示される</strong></td></tr>
+<tr><td>OOBE でプロビジョニングされたデバイスにのみ表示</td><td>「はい」にすると、ユーザーフェーズの ESP は<strong>最初にサインインした利用者にのみ</strong>表示される（以降のサインイン利用者には表示されない）</td></tr>
+<tr><td>Windows 品質更新をインストールする</td><td><strong>新規 ESP プロファイルでは既定「はい」、既存プロファイルでは既定「いいえ」</strong>。OOBE 終了時に月例セキュリティ更新を確認・適用する。<strong>プロビジョニング時間が 20〜40 分増え、再起動が発生する場合がある。再起動すると利用者は自動サインインされず、自動ログオンを前提とするプロビジョニングが壊れることがある</strong>（その場合は「いいえ」を推奨）。<strong>従量制課金ネットワークではインストールされない</strong></td></tr>
+<tr><td>すべてのアプリとプロファイルがインストールされるまでデバイスの使用をブロック</td><td>いいえ／はい。「はい」にしないと、<strong>WUfB ポリシーと月例セキュリティ更新が適用される前に ESP を抜ける可能性がある</strong>（品質更新の設定を「はい」にしていても入らないことがある）</td></tr>
+<tr><td>インストールエラー時にデバイスのリセットを許可／デバイスの使用を許可</td><td>いいえ／はい</td></tr>
+<tr><td>これらの必須アプリがインストールされるまでブロック</td><td>「すべて」または「選択済み」。<strong>選択できるアプリは最大 100</strong>。この一覧は「ブロック対象として扱うアプリを絞り込む」ためのもので、「インストールすべきアプリ」を指定するものではない</td></tr>
+<tr><td>技術者フェーズで選択したブロックアプリのみ失敗させる</td><td>事前プロビジョニングの技術者フロー用。<strong>「はい」が事前プロビジョニング展開の既定</strong>。「はい」ではすべての必須アプリのインストールを試み、非ブロックアプリの失敗は無視して続行する。<strong>この機能を使うと技術者フローの所要時間が増えるため、ESP のタイムアウトを延ばすことが推奨されている</strong></td></tr>
+<tr><td>割り当てフィルター</td><td>OS の制約により、<strong><code>model</code>／<code>manufacturer</code>／<code>osVersion</code>／<code>operatingSystemSKU</code>／<code>deviceOwnership</code>／<code>enrollmentProfileName</code> のルールを持つフィルターのみ</strong>が選択できる。<code>model</code> と <code>manufacturer</code> は Windows 11 22H2／23H2 で KB5035942 以降が必要</td></tr>
+<tr><td>優先順位</td><td>(1) デバイスに割り当てられた最優先プロファイル、(2) 利用者に割り当てられた最優先プロファイル（利用者が存在するシナリオのみ。<strong>事前プロビジョニングと自己展開ではデバイス対象のプロファイルのみが適用される</strong>）、(3) 既定 ESP プロファイル</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>17.2 ESP が追跡する対象</h3>
+<p>ESP は「デバイスの準備」「デバイスのセットアップ」「アカウントのセットアップ」の 3 フェーズを追跡する（<code>S-38</code>）。</p>
+<ul>
+  <li><strong>デバイスの準備</strong>：ハードウェアのセキュリティ保護（<strong>TPM キー構成証明と Entra ID による ID 検証。自己展開モードと事前プロビジョニングでは必須、ユーザードリブンでは不要</strong>）、組織ネットワークへの参加、モバイル管理への登録。登録後にデバイスは次フェーズで追跡するポリシーとアプリを計算し、Windows 10 バージョン 1903 以降では SideCar エージェント用の追跡ポリシーを作成して Win32 アプリ用の Intune 管理拡張をインストールする。</li>
+  <li><strong>デバイスのセットアップ</strong>：セキュリティポリシー（<strong>デバイス制限などは ESP では追跡されず、バックグラウンドでインストールされる。Microsoft Edge・割り当てアクセス・キオスクブラウザーのポリシーは追跡される</strong>）、デバイス対象の SCEP 証明書プロファイル、デバイス対象の VPN／Wi-Fi プロファイル、デバイスコンテキストのアプリ（マシン単位の LOB MSI、インストールコンテキスト＝デバイスの LOB Store アプリ、Win32 アプリ、WinGet アプリ）。</li>
+  <li><strong>アカウントのセットアップ</strong>：ユーザー対象のセキュリティポリシー、SCEP 証明書、Wi-Fi プロファイル、アプリ（Win32 は Windows 10 バージョン 1903 以降。全デバイス・全ユーザー・登録利用者を含むグループに割り当てられたユーザー単位／マシン単位の LOB MSI、LOB Store アプリ、オンライン／オフライン Store アプリも追跡）。インストール開始前に追跡ポリシーを作って対象を計算するため、サブタスクが「識別中（Identifying）」と表示される。</li>
+</ul>
+<div class="warn">
+<p><strong>LOB と Win32 を混在させない</strong>：LOB（MSI）と Win32 のインストーラーはどちらも TrustedInstaller を使い、同時インストールを許さない。OMA DM エージェントが MSI のインストールを始めた状態で Intune 管理拡張プラグインが Win32 アプリのインストールを始めると、<strong>Win32 側が「Another installation is in progress, please try again later」で失敗し、ESP が失敗する</strong>。混在が必要なら<strong>ESP を使わない Autopilot device preparation を使う</strong>（<code>S-38</code>）。</p>
+</div>
+<p>ハイブリッド参加では、<strong>ユーザーインストールコンテキストでデバイスに割り当てた Win32 アプリと UWP アプリはプロビジョニング中に追跡されない</strong>（<code>S-38</code>）。</p>
+
+<h3>17.3 ESP の既知の問題（抜粋）</h3>
+<ul>
+  <li><strong>アプリパッケージ内の再起動</strong>：ESP 中に展開するアプリのパッケージ内に再起動が含まれていると、ESP がハングして展開が失敗することがある。<strong>再起動の挙動はパッケージ内でトリガーせず Intune 側で指定する</strong>。</li>
+  <li><strong>ESP プロファイルの無効化</strong>：無効化してもデバイスとユーザーから ESP ポリシーは削除されず、初回サインイン時に ESP が表示される。</li>
+  <li><strong>デバイスセットアップ中の再起動</strong>：アカウントセットアップフェーズの前に利用者は資格情報の再入力を求められる（再起動をまたいで資格情報は保持されない）。</li>
+  <li><strong>ハイブリッド参加の所要時間</strong>：ハイブリッド参加の Autopilot 展開では、<strong>ESP はプロファイルで設定したタイムアウト値より 40 分長くかかる</strong>（例：30 分と設定したら 30＋40 分）。オンプレミス AD コネクタが Entra ID へ新しいデバイスレコードを作る時間を確保するためである。</li>
+  <li><strong>「識別中」で止まる</strong>：現在の利用者に Intune ライセンスが割り当てられていないと、ESP ポリシーの計算が完了しないことがある。</li>
+  <li><strong>Microsoft Defender Application Control</strong>（AppLocker CSP）の構成は再起動を要求し、Autopilot 中に再起動が発生しうる。<strong>現時点で抑止・延期する方法はない</strong>。</li>
+  <li><strong>DeviceLock ポリシー</strong>を ESP プロファイルの一部として有効にすると、OOBE またはユーザーデスクトップの自動ログオンが予期せず失敗しうる（回避策はデバイスのリセット）。</li>
+  <li><strong>ESP は GPO で登録した Windows デバイスには適用されない。</strong></li>
+  <li><strong>ユーザーコンテキストで実行するスクリプト</strong>（「ログオン資格情報を使用してこのスクリプトを実行する」＝はい）は ESP 中に実行されない場合がある。<strong>回避策は「いいえ」にしてシステムコンテキストで実行する</strong>。</li>
+  <li><strong>Microsoft 365 Apps</strong> を「Microsoft 365 Apps（Windows 10 以降）」アプリ種別で追加し、ESP がその追跡中に他の Win32 アプリのインストールが始まると ESP がハングしうる。<strong>推奨は Win32 アプリ種別で展開すること</strong>。</li>
+</ul>
+<p>（出典：<code>S-38</code>）</p>
+
+<h3>17.4 登録制限とデバイス上限</h3>
+<p>Intune の登録制限には<strong>デバイスプラットフォーム制限</strong>（プラットフォーム・バージョン・製造元・所有種別）と<strong>デバイス数制限</strong>の 2 種類がある。<strong>デバイス数制限は 1〜15 の範囲</strong>で設定でき、各制限種別は編集可能な既定ポリシーを 1 つ持つ（<code>S-39</code>）。</p>
+<div class="warn">
+<p><strong>キッティングで最重要の制約</strong>：<strong>登録制限は「ユーザードリブンの登録」にのみ適用される。ユーザードリブンでない登録では既定のポリシーが強制される。</strong>該当するのは Autopilot 自己展開モード、Autopilot 事前プロビジョニング、WCD による一括登録、共同管理の登録、ユーザーレスの Apple ADE、Azure Virtual Desktop、Windows 365、Android Enterprise 専用デバイスである（<code>S-39</code>）。</p>
+<p style="margin-bottom:0">また<strong>デバイス数制限は、共有デバイスモードを使う次の Windows 登録シナリオには適用できない</strong>：共同管理の登録、GPO 登録、<strong>一括登録を含む Entra 参加の登録</strong>、<strong>Autopilot の登録</strong>、デバイス登録マネージャーの登録。これらに上限を設けたい場合は Entra ID 側のデバイス設定でハード上限を構成する（<code>S-39</code>）。</p>
+</div>
+<p>個人所有 Windows デバイスの登録をブロックした場合、法人登録として認可される登録方法は <strong>Autopilot 経由、GPO または ConfigMgr 共同管理の自動登録、一括プロビジョニングパッケージ、デバイス登録マネージャーアカウント</strong>である。一方、次の登録は「Intune 管理者にデバイス単位の制御手段がない」ため<strong>法人所有とマークされつつブロックされる</strong>：Windows セットアップ中の Entra 参加による自動 MDM 登録、Windows 設定からの Entra 参加による自動 MDM 登録、<strong>Autopilot for existing devices 経由の自動 MDM 登録</strong>（<code>S-39</code>）。この最後の項目は、Autopilot for existing devices の要件に「個人所有デバイスをブロックしない登録制限」が挙げられている理由である（<code>S-31</code>）。</p>
+<p>デバイスプラットフォーム登録制限は割り当てフィルターを使うため、<strong>Entra と Intune 間のユーザー・グループ・フィルター割り当ての処理は通常 15 分以内で、即時ではない</strong>。グループへ利用者を追加した直後に登録せず、数分待つことが推奨されている（<code>S-39</code>）。</p>
+
+<p class="tag">対応パラメータ区分：ESP / INT</p>
+
+<h2 id="c18">第18章　参加方式（Entra 参加・ハイブリッド参加・ドメイン参加）</h2>
+
+<h3>18.1 方式ごとの制約一覧</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:190px">観点</th><th>Entra 参加</th><th>ハイブリッド参加</th><th>ドメイン参加のみ</th></tr></thead>
+<tbody>
+<tr><td>Microsoft の推奨</td><td><strong>新規端末はこれを推奨</strong></td><td><strong>新規端末には推奨されない</strong>（Autopilot 経由を含む）</td><td>—</td></tr>
+<tr><td>Autopilot ユーザードリブン</td><td>対応</td><td>対応（社内ネットワーク必須）</td><td>—</td></tr>
+<tr><td>Autopilot 自己展開</td><td>対応</td><td><strong>非対応</strong></td><td>—</td></tr>
+<tr><td>Autopilot 事前プロビジョニング</td><td>対応</td><td>対応（技術者フローは DC 接続不要）</td><td>—</td></tr>
+<tr><td>Autopilot device preparation</td><td>対応</td><td><strong>非対応</strong></td><td><strong>非対応</strong></td></tr>
+<tr><td>Autopilot Reset</td><td>対応</td><td><strong>非対応</strong>（完全ワイプが必要。再展開可能まで最大 24 時間）</td><td>—</td></tr>
+<tr><td>デバイス名テンプレート</td><td>15 文字（従来型）／63 文字（device preparation・関連付け時）</td><td><strong>接頭辞のみ指定可</strong>（ドメイン参加プロファイル側で決まる）</td><td>—</td></tr>
+<tr><td>Windows LAPS のバックアップ先</td><td>Entra ID のみ</td><td><strong>Entra ID または AD のいずれか一方</strong>（両方は不可）</td><td>AD のみ</td></tr>
+<tr><td>Subscription Activation</td><td>対応</td><td>対応</td><td><strong>非対応</strong>（ワークグループ参加・Entra 登録のみのデバイスは非サポート）</td></tr>
+<tr><td>Windows Backup for Organizations のバックアップ</td><td>対応</td><td>対応</td><td>—</td></tr>
+<tr><td>同 OOBE 復元</td><td>対応</td><td><strong>OOBE 中の復元は Entra 参加が必須</strong></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p>（出典：<code>S-26</code>／<code>S-29</code>／<code>S-30</code>／<code>S-32</code>／<code>S-34</code>／<code>S-43</code>／<code>S-45</code>／<code>S-46</code>）</p>
+
+<h3>18.2 ハイブリッド参加固有の構成要素</h3>
+<p>Autopilot によるハイブリッド参加では <strong>Intune Connector for Active Directory（オフラインドメイン参加＝ODJ コネクタ）</strong>が必要になる。この構成要素には次の既知の問題が記録されている（<code>S-33</code>）。</p>
+<ul>
+  <li><strong>独自 gMSA を使う場合の権限伝播</strong>：コネクタが自動作成するアカウントの代わりに自組織の gMSA を使うと、<code>SeLogonAsServicePrivilege</code> の事前チェックが伝播前に走って失敗することがある。ビルド <strong>6.2604.2000.3</strong> 以降で <code>SkipByoMsaPrivilegeCheck</code>（既定 false）を <code>true</code> にすると事前チェックをスキップできる。</li>
+  <li><strong>バージョン 6.2501.2000.5 の既知問題</strong>：<code>MSA account &lt;accountName&gt; is not valid</code>（ビルド 6.2504.2001.8 で解消）、<code>Failed to create a managed service account - Element not found</code>、<code>Cannot start service ODJConnectorSvc</code>（「サービスとしてログオン」権限の制限が原因になりうる）、<code>A constraint violation occurred</code>。</li>
+  <li><strong>メモリリーク</strong>：プロキシサーバーを併用すると <code>ODJConnectorSvc.exe</code> のメモリファイルが大きくなり性能に影響する。回避策はサービスの再起動。</li>
+  <li><strong>非アクティブなコネクタ</strong>は 30 日の非アクティブで自動的にクリーンアップされる。</li>
+</ul>
+
+<p class="tag">対応パラメータ区分：APT / ADP / SEC / MIG</p>
+
+<h2 id="c19">第19章　アプリケーションとドライバーの配布</h2>
+
+<h3>19.1 Intune による Win32 アプリ配布</h3>
+<p>Win32 アプリは <strong>Intune 管理拡張（IME）</strong>で配布される。IME は PowerShell スクリプトまたは Win32 アプリを利用者／デバイスへ割り当てた時点で自動インストールされ、<strong>1 時間ごと（またはサービス・デバイスの再起動時）に新しい Win32 アプリの割り当てを確認する</strong>（<code>S-41</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:250px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>アプリサイズの上限</td><td><strong>1 アプリあたり 30 GB まで</strong></td></tr>
+<tr><td>前提</td><td>サポート対象の Windows（Enterprise／Pro／Education）、Intune 登録済み、かつ Entra 登録／Entra 参加／Entra ハイブリッド参加のいずれか</td></tr>
+<tr><td>対話型インストール</td><td><strong>Intune は対話型のアプリインストールをサポートしない</strong>。ダイアログ・プロンプト・UI 入力を要求するアプリは不可。<code>serviceui.exe</code> のようにサインイン中のセッションとの対話を強制する手法も<strong>サポート対象外</strong></td></tr>
+<tr><td>PowerShell スクリプトインストーラー</td><td>コマンドラインの代わりにスクリプトをアップロードできる。<strong>スクリプトは 50 KB まで</strong>。アプリインストーラーと同じコンテキスト（システムまたはユーザー）で実行される</td></tr>
+<tr><td>準備ツール</td><td>Microsoft Win32 Content Prep Tool で <code>.intunewin</code> 形式へ変換する</td></tr>
+<tr><td>Delivery Optimization</td><td>Win32 アプリのコンテンツ配信に使われ、<strong>P2P 機能は既定で有効</strong>。割り当てに応じて前景・背景モードを選択できる</td></tr>
+<tr><td>再起動猶予期間</td><td><strong>既定 1,440 分（24 時間）、最大 2 週間</strong>。再起動カウントダウンの表示は<strong>既定 15 分前</strong>、スヌーズは<strong>既定 240 分（4 時間）</strong>で、<strong>スヌーズ値は再起動猶予期間を超えられない</strong>。「デバイスの再起動動作」が「リターンコードに基づいて動作を決定する」または「Intune が必須のデバイス再起動を強制する」のときのみ有効</td></tr>
+<tr><td>登録解除時の挙動</td><td>Intune がインストールした Win32 アプリは、<strong>端末が Intune 管理から登録解除されても自動的にアンインストールされない</strong>。アプリとデータが管理外になるリスクを減らすため、割り当てとインストールは法人管理端末に限定すべきとされている</td></tr>
+<tr><td>「登録済みデバイスで使用可能」割り当て</td><td>この割り当てでインストールされた Win32 アプリは、<strong>何らかの方法でアンインストールされても Intune が自動的に再インストールしない</strong></td></tr>
+<tr><td>Win32 と LOB の混在</td><td><strong>Autopilot 登録中に Win32 と LOB を混在させるとアプリのインストールが失敗しうる</strong>（TrustedInstaller の競合）。ただし<strong>Autopilot device preparation 中の混在はサポートされる</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>19.2 device preparation でのアプリ・スクリプト</h3>
+<p>第16章 16.3 のとおり、device preparation ポリシーで OOBE 中に配信できるのは<strong>アプリ最大 25 個、PowerShell スクリプト最大 10 個</strong>である。いずれも<strong>デバイスセキュリティグループに割り当て、System コンテキストで動作するよう構成</strong>する必要がある（OOBE 中はサインイン中の利用者がいない）。対応アプリ種別は LOB、Win32、Microsoft Store（<strong>WinGet 対応のものに限る</strong>）、Microsoft 365、Enterprise App Catalog（<code>S-36</code>）。</p>
+
+<h3>19.3 ドライバー</h3>
+<p>イメージ方式では、起動に不可欠なドライバー（ストレージ・ネットワーク）は <strong>windowsPE 構成パス</strong>で追加し、それ以外は <strong>offlineServicing</strong> で追加する。すべてのドライバーはドライバーストアにステージングされるが、<strong>オフラインイメージへ反映されるのは起動に不可欠なドライバーのみ</strong>である（<code>S-14</code>）。OEM 向けラボでは、<strong>Windows イメージと WinRE イメージの両方</strong>にドライバーを追加することが手順化されている（<code>S-17</code>）。</p>
+<p>Autopilot 系ではドライバーを OEM 出荷イメージと Windows Update に委ねる前提であり、参照イメージ側でのドライバー管理は不要になる（<code>S-34</code>）。なお Windows 11 バージョン 24H2 の OOBE では、<strong>Wi-Fi ドライバーがなくネットワークに接続できない場合に、既にダウンロード済みのドライバーをインストールする選択肢が提示される</strong>ようになった（<code>S-49</code>）。</p>
+<p>新しい Windows 11 デバイスは、Windows ハードウェア互換性プログラムに合格したモダンデバイスドライバー、または <strong>DCH（Declarative, Componentized, Hardware Support Apps）</strong>設計原則に基づく最新のモダンデバイスドライバーを使用しなければならない（<code>S-04</code>）。</p>
+<p>ConfigMgr OSD ではドライバーカタログを使い、ドライバーをインポート・有効化して配布ポイント経由でクライアントに提供する（<code>S-24</code>）。ドライバー更新については、Windows Update クライアントポリシーで<strong>品質更新サイクルからドライバー更新パッケージを除外する</strong>設定（<code>ExcludeWUDriversInQualityUpdate</code>）がある。ただしこのポリシーは<strong>OS に同梱されるドライバー更新（セキュリティ更新や重要な更新にパッケージされるもの）と、機能更新（機能更新完了のために動的にインストールされるドライバー）には適用されない</strong>（<code>S-47</code>）。</p>
+
+<h3>19.4 プリインストールアプリの削除</h3>
+<p>Windows 11 バージョン 25H2 以降の Enterprise および Education エディションでは、<strong>プリインストールされた Microsoft Store アプリ（インボックスアプリ）をポリシーで削除できる</strong>ようになった。これにより端末プロビジョニングを簡素化し、削除したアプリ（Microsoft Clipchamp、メディアプレーヤー、Microsoft Teams など）が再出現するのを防げる。ポリシーは <code>ApplicationManagement</code> Policy CSP の <code>RemoveDefaultMicrosoftStorePackages</code>（<code>S-50</code>）。PPKG 側にも「プリインストールソフトの削除」設定がある（<code>S-18</code>／<code>S-19</code>）。</p>
+
+<p class="tag">対応パラメータ区分：INT / ADP / IMG</p>
+
+<h2 id="c20">第20章　セキュリティ初期設定（BitLocker・LAPS・ライセンス昇格）</h2>
+
+<h3>20.1 BitLocker とデバイス暗号化</h3>
+<p>「デバイスの暗号化（device encryption）」は、要件を満たす端末で BitLocker 暗号化を自動的に有効化する Windows の機能で、<strong>すべての Windows バージョンで利用できる</strong>。従来は Modern Standby または HSTI のセキュリティ要件を満たし、かつ DMA アクセスを許す外部公開ポートがないことが条件だった（<code>S-42</code>）。</p>
+<div class="warn">
+<p><strong>Windows 11 バージョン 24H2 以降、DMA と HSTI／Modern Standby の前提条件は削除された。</strong>結果として、自動および手動のデバイス暗号化の対象となる端末が増えている（<code>S-42</code>）。キッティング設計では「暗号化されない前提」で組んだ手順が 24H2 以降で変わる可能性があるため、必ず検証する。</p>
+</div>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>既定の暗号化方式</td><td><strong>XTS-AES 128 ビット</strong>。別の方式を使う場合は、<strong>ESP を利用して既定方式での暗号化開始を避ける</strong>。BitLocker は OOBE の終わり（ESP のデバイス構成フェーズ完了後）まで暗号化を開始しないロジックを持つ</td></tr>
+<tr><td>方式変更の制約</td><td>既に暗号化済みの端末で方式や強度を変える場合は、<strong>いったん復号してから新しい設定を適用する</strong>必要がある</td></tr>
+<tr><td>暗号化の対象</td><td>OS ドライブと固定データドライブのみ。<strong>外付け／USB ドライブは暗号化しない</strong></td></tr>
+<tr><td>初期状態</td><td>クリーンインストール後 OOBE が完了すると、OS ドライブと固定データドライブでクリアキー（BitLocker の中断状態と等価）を使ってデバイス暗号化が初期化される。この状態ではエクスプローラーに警告アイコンが表示され、<strong>TPM プロテクターの作成と回復キーのバックアップ完了後に消える</strong></td></tr>
+<tr><td>Entra 参加時</td><td>利用者が Entra ID に認証した時点で回復パスワードが自動作成され、Entra ID へバックアップされた後に TPM プロテクターが作成されクリアキーが削除される。<strong>「BitLocker で保護されたオペレーティングシステムドライブを回復する方法を選択する」ポリシーの有効化が必要</strong></td></tr>
+<tr><td>AD 参加時</td><td>ドメイン参加時点で回復パスワードが自動作成され、AD DS へバックアップされる</td></tr>
+<tr><td>ローカルアカウントのみ</td><td><strong>データは暗号化されるが保護されない状態のまま</strong>となる</td></tr>
+<tr><td>要件確認</td><td><code>msinfo32.exe</code> の「デバイス暗号化サポート」に <strong>Meets prerequisites</strong> と表示されるかで判定できる</td></tr>
+<tr><td>自動暗号化の抑止</td><td><code>HKLM\SYSTEM\CurrentControlSet\Control\BitLocker</code> の <code>PreventDeviceEncryption</code>（REG_DWORD）を <code>0x1</code> にする</td></tr>
+<tr><td>無効化後の挙動</td><td>デバイス暗号化をオフにすると<strong>将来自動的に再有効化されることはない</strong>。利用者が設定から手動で有効化する必要がある</td></tr>
+<tr><td>バッテリー動作時</td><td>暗号化中に利用者の操作が検出されると、とくにバッテリー動作時は<strong>自動デバイス暗号化が遅延または一時停止する場合がある</strong></td></tr>
+<tr><td>エディション</td><td>BitLocker の有効化は Pro／Enterprise／Pro Education・SE／Education でサポート。<strong>有効化のライセンス要件と管理のライセンス要件は別</strong></td></tr>
+</tbody>
+</table>
+<p>Autopilot 側の既知の問題として、<strong>未登録デバイスの展開で 256 ビットを構成していても競合状態により 128 ビットが既定になる場合がある</strong>（256 ビットが必要なら Autopilot 登録を推奨）（<code>S-33</code>）。また ConfigMgr OSD では ADK 10.1.22000 のブートイメージで「BitLocker の事前プロビジョニング」が TPM 所有に失敗する既知問題がある（<code>S-23</code>）。アップグレード時の BitLocker の扱いは <code>setup.exe /BitLocker</code> で制御し、<strong>既定は TryKeepActive</strong>（<code>S-15</code>）。</p>
+
+<h3>20.2 Windows LAPS</h3>
+<p>Windows LAPS はローカル管理者アカウントのパスワードを自動管理・バックアップする Windows の機能で、<strong>追加費用なしですべてのサポート対象 Windows プラットフォームで利用できる</strong>（<code>S-43</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>対応 OS</td><td>Windows 11 23H2 以降、または <strong>2023 年 4 月 11 日の更新以降</strong>を適用した Windows 11 22H2／21H2、Windows 10。Windows Server 2025 以降、Windows Server 2022／2019（同じく 2023-04-11 更新以降）</td></tr>
+<tr><td>自動アカウント管理</td><td>LAPS CSP の <code>AutomaticAccountManagementEnabled</code> 系設定は <strong>Windows 11 バージョン 24H2 以降、または Windows Server 2025 以降が必要</strong>。管理対象ローカルアカウントの自動作成、名前の構成、有効／無効、名前のランダム化ができる</td></tr>
+<tr><td>バックアップ先の排他性</td><td>Entra 参加のみの端末は <strong>Entra ID のみ</strong>、AD 参加のみの端末は <strong>AD のみ</strong>。ハイブリッド参加の端末はどちらか一方を選べるが、<strong>両方へ同時にバックアップすることはできない</strong></td></tr>
+<tr><td>非対応</td><td><strong>Entra 職場参加（workplace-joined）クライアントはサポートされない</strong></td></tr>
+<tr><td>ライセンス</td><td>AD へのバックアップは追加ライセンス不要。<strong>Entra ID へのバックアップは Entra ID Free 以上</strong></td></tr>
+<tr><td>Entra ID 対応の GA</td><td>2023-10-23</td></tr>
+<tr><td>旧 LAPS の扱い</td><td>レガシー Microsoft LAPS 製品は <strong>Windows 11 23H2 以降で非推奨</strong>。新しい OS バージョンは<strong>レガシー LAPS の MSI パッケージのインストールをブロックする</strong>。コード変更も行われない</td></tr>
+<tr><td>エミュレーションモード</td><td>既存のレガシー LAPS グループポリシー設定を尊重する移行用モード。<strong>レガシー LAPS の CSE を管理対象端末にインストールしてはならない</strong>（存在するとエミュレーションが無効化される）。<strong>ネイティブの LAPS ポリシー設定が優先される</strong>。エミュレーションモードでは AD 内にクリアテキストでのみ保存され、<strong>パスワード暗号化とパスワード履歴の機能は使えない</strong></td></tr>
+<tr><td>24H2 での改善</td><td>パスワードの複雑さ設定にパスフレーズ設定が追加（<code>PassphraseLength</code> で単語数を制御）、<strong>読みやすさ改善設定</strong>（0 と O のような紛らわしい文字を使わない）、<code>PostAuthenticationActions</code> に「パスワードをリセットし、管理対象アカウントをログオフし、残存プロセスを終了する」が追加。<strong>イメージのロールバック検出</strong>（<code>msLAPS-CurrentPasswordVersion</code> 属性の GUID 比較により、イメージを戻された端末のパスワードを即時ローテーション）</td></tr>
+<tr><td>Autopilot での注意</td><td><strong>事前プロビジョニングの技術者フローでは LAPS ポリシーが適用されず、ユーザーフェーズ開始まで適用されない</strong>（<code>S-33</code>）</td></tr>
+</tbody>
+</table>
+
+<h3>20.3 エディションの昇格（Subscription Activation）</h3>
+<p>Subscription Activation は Windows Pro から Enterprise、Windows Pro Education から Education への「ステップアップ」を可能にする機能で、<strong>各端末へのイメージ再展開、KMS／MAK の構築、GVLK の入力、クライアントの再起動を不要にする</strong>（<code>S-46</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>要件</td><td>サポート対象バージョンの Windows Pro または Enterprise、Entra ID による ID 管理、<strong>端末が Entra 参加または Entra ハイブリッド参加であること</strong>。<strong>ワークグループ参加および Entra 登録のみの端末はサポートされない</strong></td></tr>
+<tr><td>ライセンスの更新間隔</td><td>昇格した端末は<strong>約 30 日ごとにライセンスの更新を試みる</strong>。取得・更新にはインターネット接続が必要</td></tr>
+<tr><td>オフライン時</td><td>切断されている間は現在のサブスクリプションが期限切れになるまで有効で、期限切れ後は<strong>Pro／Pro Education へ戻る</strong>。再接続すると自動的に更新される</td></tr>
+<tr><td>1 ユーザーあたりの端末数</td><td><strong>ユーザーライセンス 1 件で最大 5 台まで昇格できる。6 台目で使用すると、最も長くサインインしていない端末が Pro／Pro Education へ戻る</strong>。LTSC は対象外</td></tr>
+<tr><td>バージョンアップとの違い</td><td><strong>Subscription Activation で新しい Windows バージョンへアップグレードすることはできない</strong>（エディションの昇格のみ）</td></tr>
+<tr><td>条件付きアクセス</td><td>Windows 11 23H2 ＋ KB5034848 より前は、<strong>Universal Store Service APIs and Web Application（AppID 45a330b1-b1ec-4cc1-9161-9f03992aa49f）を CA ポリシーから除外</strong>する必要があった。KB5034848 以降は再認証が必要な際にトースト通知で利用者に認証を促す方式になり、除外は不要になった</td></tr>
+<tr><td>Pro Education の注意</td><td><strong>Windows Pro を Windows Pro Education に変換した場合、Subscription Activation は機能しない</strong>。Pro Education へ再イメージするか、直接 Education へ再イメージする必要がある</td></tr>
+<tr><td>基礎ライセンスの必要性</td><td><strong>Subscription Activation は基礎 OS のライセンス認証を不要にするものではない</strong>。ファームウェア埋め込みの Windows 認証キーを自動的に取得して Pro ライセンスを認証し、その上で Enterprise へステップアップする。<strong>ファームウェア埋め込みの認証は Windows セットアップの OOBE 中にのみ自動実行される</strong></td></tr>
+<tr><td>Pro キーで未認証の端末</td><td><code>$(Get-WmiObject SoftwareLicensingService).OA3xOriginalProductKey</code> を取得して <code>changepk.exe /Productkey</code> を実行するスクリプトが公式に提示されている</td></tr>
+<tr><td>クラウド提供範囲</td><td>2022-10-01 時点で<strong>商用テナントと GCC で利用可能。GCC High および DoD テナントでは利用できない</strong></td></tr>
+<tr><td>継承ライセンス認証</td><td>Windows E3／E5 または A3／A5 が割り当てられた利用者が Windows ホスト上で VM を作成すると、<strong>VM がホストのライセンス認証状態を継承する</strong>。ホストとゲストの両方がサポート対象バージョンであり、ハイパーバイザーが Windows Hyper-V であることが必要</td></tr>
+</tbody>
+</table>
+
+<h3>20.4 クイックマシン回復とその他</h3>
+<p>Windows 11 バージョン 25H2 では、起動不能に至る重大なエラーからの回復を支援する<strong>クイックマシン回復（quick machine recovery）</strong>が提供されている。クラウドから修復策を自動的に探し、広範囲の起動障害から回復することで、多数の端末が影響を受けた際の情報システム部門の負荷を軽減する（<code>S-50</code>）。またキオスク・共用端末のキッティングでは、割り当てアクセスと自動サインオンに関する既知の問題（第15章参照）を織り込む必要がある。</p>
+
+<p class="tag">対応パラメータ区分：SEC</p>
+
+<h2 id="c21">第21章　ユーザー環境の移行（USMT・Windows Backup for Organizations）</h2>
+
+<h3>21.1 USMT</h3>
+<p>USMT はユーザーアカウント・ユーザーファイル・OS 設定・アプリケーション設定を取得して新しい Windows インストールへ移行するツールで、<strong>PC 入れ替え（replacement）と PC リフレッシュ（refresh）の両方</strong>に使える。ADK の一部として提供され、インストール時に「User State Migration Tool (USMT)」を選択する（<code>S-44</code>）。</p>
+<ul>
+  <li>移行ルール XML で移行対象と方法を精密に制御する。取得は <code>ScanState</code>、復元は <code>LoadState</code>。</li>
+  <li><strong>オフライン移行に対応</strong>：WinPE から <code>ScanState</code> を実行、または <code>Windows.old</code> ディレクトリに残る旧インストールからの移行ができる。</li>
+  <li><strong>USMT は大規模自動展開を行う管理者向け</strong>であり、少数台なら PCmover Express（Laplink 製・有償）が案内されている。</li>
+  <li><strong>推奨されないシナリオ</strong>：利用者の対話を必要とする移行、端末ごとのカスタマイズを必要とする移行。</li>
+  <li>ConfigMgr では最上位サイトのセットアップが USMT パッケージを自動作成し、状態移行ポイントにユーザー状態を保管する（<code>S-24</code>）。</li>
+  <li>ADK のどの版を使うかについては、<strong>USMT は「そのツールを使う OS に一致する ADK の版」を使う</strong>ことが求められている（<code>S-06</code>）。</li>
+</ul>
+
+<h3>21.2 Windows Backup for Organizations</h3>
+<p>Windows Backup for Organizations は、ユーザー設定と Microsoft Store アプリの構成を保全して端末の移行を効率化する企業向け機能である。<strong>現在は「Windows settings backup and restore（Windows 設定のバックアップと復元）」へ名称変更中</strong>である（<code>S-45</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>バックアップの要件</td><td>Entra ID でサインインしていること。<strong>Windows 10 22H2 ビルド 19045.6216 以降／Windows 11 22H2 ビルド 22621.5768 以降／23H2 ビルド 22631.5768 以降／24H2 ビルド 26100.4946 以降</strong>。<strong>Entra 参加または Entra ハイブリッド参加</strong></td></tr>
+<tr><td>OOBE 中の復元の要件</td><td><strong>Windows 11 22H2 ビルド 22621.3958 以降／23H2 ビルド 22631.3958 以降／24H2 ビルド 26100.4770 以降</strong>。利用者に 1 つ以上のバックアッププロファイルがあること。<strong>Autopilot を使う場合はユーザードリブンモードのプロファイルであること（自己展開モードは不可）</strong>。<strong>Entra 参加であること</strong></td></tr>
+<tr><td>初回サインイン時の復元の要件</td><td><strong>Windows 11 24H2 ビルド 26100.7922 以降／25H2 ビルド 26200.7922 以降</strong>。登録完了済みで、登録後に初回サインインすること。<strong>Entra 参加または Entra ハイブリッド参加</strong></td></tr>
+<tr><td>既定状態</td><td><strong>オプトイン機能で既定では無効</strong>。管理者がバックアップと復元のポリシーを構成する必要がある。<strong>復元ポリシーは既定で無効</strong></td></tr>
+<tr><td>26H2 での変更</td><td><strong>Windows 11 バージョン 26H2 以降、対象デバイスでは Windows バックアップが既定で有効になる</strong>。既存の管理者設定（有効・無効）は引き続き尊重される。この変更はバックアップポリシーにのみ適用され、<strong>復元ポリシーは引き続き管理者が構成する必要がある</strong></td></tr>
+<tr><td>バックアップ周期</td><td><strong>8 日ごと</strong>にスケジュールタスクが自動実行される。利用者は Windows バックアップアプリから手動実行もできる</td></tr>
+<tr><td>バックアップ対象</td><td>ユーザー設定・環境設定と<strong>インストール済み Microsoft Store アプリの一覧</strong></td></tr>
+<tr><td>ポリシー経路</td><td>バックアップ：<code>SettingsSync/EnableWindowsBackup</code>（Intune 設定カタログ／CSP／GPO）。復元：<code>WindowsBackupAndRestore/EnableWindowsRestore</code> CSP、または Intune の<strong>登録時テナント全体ポリシー</strong>（デバイス＞登録＞Windows のバックアップと復元＞復元ページの表示＝オン）。<strong>GPO では復元ポリシーは提供されない</strong></td></tr>
+<tr><td>登録時ポリシーの性質</td><td><strong>テナント全体のポリシーで、デバイス登録時にのみ適用される</strong>。OOBE の復元体験に間に合わせるための仕組みで、既に登録済みの端末には構成変更が反映されない。標準の MDM ポリシー適用より前に適用される。<strong>Intune サービス管理者またはグローバル管理者ロールが必要</strong></td></tr>
+<tr><td>ポリシー混在の禁止</td><td><strong>GPO と CSP の併用は避ける</strong>（予期しない結果を招く）</td></tr>
+<tr><td>無効化してはならない前提ポリシー</td><td><code>EnableActivityFeed</code>、<code>PublishUserActivities</code>、<code>UploadUserActivities</code>、<code>EnableCDP</code>、<code>AllowConnectedDevices</code>。<strong>いずれかを「無効」にするとバックアップは実行されない</strong></td></tr>
+<tr><td>条件付きアクセスとの干渉</td><td>CA が有効な場合、Entra ユーザーがアクセストークンを取得できず復元が失敗しうる。<strong>アプリ ID <code>d32c68ad-72d2-4acb-a0c7-46bb2cf93873</code> を許可するカスタムポリシー</strong>が必要</td></tr>
+<tr><td>PRMFA との干渉</td><td>フィッシング耐性 MFA を認証強度ポリシーで強制し、Intune アプリ（<code>0000000a-…</code> と <code>d4ebce55-…</code>）を除外しているテナントでは、OOBE 中に復元アプリ（<code>74d197dc-b84d-4d43-a1b2-b5bf3bb91c11</code>）で PRMFA プロンプトが出ることがある。<strong>VM（Hyper-V など）では OOBE 中の PRMFA が困難なため、一時アクセスパス（TAP）の利用を検討する</strong></td></tr>
+<tr><td>提供範囲</td><td><strong>GCC High／ソブリンクラウドおよび中国では現在利用できない</strong></td></tr>
+<tr><td>データの閲覧・削除</td><td>Microsoft Graph beta API（<code>UserWindowsSettings.Read.All</code>／<code>ReadWrite.All</code>）または PowerShell モジュール <code>WindowsBackupAdmin</code>（<code>Get-WindowsBackup</code>／<code>Remove-WindowsBackup</code>）で閲覧・エクスポート・削除する</td></tr>
+<tr><td>Enterprise State Roaming</td><td><strong>2026 年 7 月以降、ESR の管理は Windows 設定のバックアップと復元へ移管された</strong></td></tr>
+<tr><td>利用者側の操作</td><td>設定＞アカウント＞Windows バックアップ から「設定を記憶する」「アプリを記憶する」をオフにできる。<strong>これらのトグルは管理者がバックアップまたはローミングを有効にしていなければ灰色表示で操作できない</strong>。管理者はポリシーで利用者による変更を禁止できる</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>21.3 OneDrive 既知フォルダーの移動</h3>
+<p>Autopilot for existing devices では、Windows アップグレード前にユーザーデータをバックアップする手段として <strong>OneDrive for work or school の既知フォルダーの移動（KFM）</strong>が案内されている（<code>S-31</code>）。Autopilot 全体の説明でも「OneDrive でユーザーデータを管理していればデータが同期され、利用者はすぐに作業を再開できる」と位置づけられている。</p>
+
+<p class="tag">対応パラメータ区分：MIG</p>
+
+<h2 id="c22">第22章　命名規則・資産管理・受入検査</h2>
+
+<h3>22.1 コンピューター名の制約</h3>
+<table class="tbl">
+<thead><tr><th style="width:290px">方式</th><th>名前の制約</th></tr></thead>
+<tbody>
+<tr><td>従来型 Autopilot のデバイス名テンプレート</td><td><strong>15 文字以内</strong>、英字・数字・ハイフン、数字のみは不可。<code>%SERIAL%</code>・<code>%RAND:x%</code> を使用可。<strong>Entra 参加が前提</strong>（<code>S-27</code>）</td></tr>
+<tr><td>ハイブリッド参加</td><td><strong>接頭辞のみ</strong>をドメイン参加プロファイルで指定する。Autopilot デバイス属性のデバイス名は<strong>無視される</strong>（<code>S-27</code>／<code>S-28</code>）</td></tr>
+<tr><td>Autopilot device preparation（関連付け済み）</td><td><strong>最大 63 文字</strong>、英字・数字・ハイフン、数字のみは不可。接頭辞＋<code>%RAND:4%</code> または <code>%SERIAL%</code>（<code>S-36</code>／<code>S-37</code>）</td></tr>
+<tr><td>プロビジョニングパッケージ</td><td>デバイス名にシリアル番号（<code>%SERIAL%</code>）またはランダム文字を使用できる（<code>S-19</code>）</td></tr>
+<tr><td>JSON（既存デバイス向け Autopilot）</td><td><code>CloudAssignedDeviceName</code> は任意項目。Intune プロファイルの命名パターンに従うか、明示的な名前を指定できる（<code>S-31</code>）</td></tr>
+</tbody>
+</table>
+<div class="note">
+<p><strong>設計上の注意</strong>：従来型 Autopilot は 15 文字、device preparation は 63 文字と<strong>上限が異なる</strong>。両方式が混在する組織では、<strong>15 文字以内に収まる命名規則を採用しておくと将来の方式変更に耐える</strong>。</p>
+</div>
+
+<h3>22.2 資産管理に使える識別子</h3>
+<ul>
+  <li><strong>シリアル番号</strong>：<code>Get-CimInstance Win32_BaseBoard | Select-Object Manufacturer, SerialNumber</code>（Autopilot 登録の検証にも使う）（<code>S-28</code>）。</li>
+  <li><strong>製造元・モデル・シリアル番号</strong>：法人識別子で使う 3 点セット。<code>Get-CimInstance -ClassName Win32_ComputerSystem</code> と <code>Win32_BIOS</code> から取得する（<code>S-40</code>）。</li>
+  <li><strong>ハードウェアハッシュ（4K）</strong>：Autopilot 登録の識別子。機微情報を含むため取り扱いに注意（<code>S-28</code>）。</li>
+  <li><strong>グループタグ</strong>：Autopilot デバイスの属性で、動的グループの条件に使える。アップロード後も編集できる（<code>S-28</code>）。</li>
+  <li><strong>ZTDID</strong>：Autopilot 登録日を正確に把握する場合は、Graph API で <code>physicalIds</code> に <code>[ZTDID]</code> を含むデバイスを照会し <code>createdDateTime</code> を見る。<strong>Intune の「登録日」列は Autopilot への登録日を表示しており、テナントへの登録日ではない</strong>（<code>S-33</code>）。</li>
+</ul>
+
+<h3>22.3 受入検査の観点</h3>
+<p>公式ドキュメントから導かれる、キッティング後に必ず確認すべき項目を挙げる。</p>
+<ol>
+  <li><strong>OOBE を 1 回以上通していること</strong>：specialize 構成パスが完了していなければ出荷してはならない（<code>S-17</code>）。</li>
+  <li><strong>キャッシュ済み応答ファイルの削除</strong>：<code>%WINDIR%\panther</code> に機微情報を含む応答ファイルが残っていないこと（<code>S-13</code>）。</li>
+  <li><strong>Autopilot プロファイルの割り当て完了</strong>：プロファイル状態が「割り当て済み」で「割り当て日」が入っていること（<code>S-27</code>）。</li>
+  <li><strong>BitLocker の暗号化方式と回復キーの退避先</strong>：意図した方式（既定は XTS-AES 128）か、回復キーが Entra ID／AD へバックアップされているか（<code>S-42</code>）。</li>
+  <li><strong>WinRE の有効化</strong>：<code>reagentc.exe /info</code>／<code>/enable</code>。無効だと Autopilot Reset が使えない（<code>S-32</code>）。</li>
+  <li><strong>システム時刻</strong>：実時間クロックが数分以上ずれていないこと（<code>w32tm /resync /force</code>）（<code>S-33</code>）。</li>
+  <li><strong>エディションとライセンス状態</strong>：Subscription Activation による昇格が反映されているか（設定＞システム＞ライセンス認証）（<code>S-46</code>）。</li>
+  <li><strong>デバイス所有種別</strong>：法人所有としてマークされているか（<code>S-40</code>）。</li>
+  <li><strong>プロビジョニング結果のログ</strong>：PPKG 方式では Provisioning-Diagnostics-Provider の管理ログ（<code>S-19</code>）、Sysprep 方式では <code>%WINDIR%\System32\Sysprep\Panther\setupact.log</code>（<code>S-10</code>）、Autopilot では <code>Mdmdiagnosticstool.exe -area Autopilot;TPM -cab c:\autopilot.cab</code>（<code>S-33</code>）。</li>
+  <li><strong>診断データの水準</strong>：Autopilot の OOBE では既定が「完全」であるため、組織の方針に合わせて設定されているか（<code>S-27</code>）。</li>
+</ol>
+
+<p class="tag">対応パラメータ区分：APT / ADP / SEC / INT</p>
+
+<h2 id="c23">第23章　更新の組み込みとライフサイクル</h2>
+
+<h3>23.1 イメージへの更新の組み込み</h3>
+<p>第8章の順序（言語→SSU→LCU→ドライバー→アプリ）に従う。加えて、<strong>Windows 11 バージョン 24H2 以降ではチェックポイント累積更新（checkpoint cumulative updates）</strong>が導入されている。従来は RTM を基準にした差分だったが、24H2 以降は<strong>直前の累積更新を基準にした差分</strong>となり、パッケージが小さくなる一方、<strong>最新の累積更新を入れるには前提となる累積更新のインストールが必要になる場合がある</strong>（<code>S-49</code>）。オフラインでイメージに更新を当てる運用では、この前提関係を把握しておく必要がある。</p>
+<p>WinPE メディアについても、ADK の WinPE アドオンを導入した後に<strong>アドオンを更新する、またはメディアを作成して Windows 更新を適用する</strong>ことが求められている（<code>S-06</code>）。</p>
+
+<h3>23.2 Windows Update クライアントポリシーの既定値と範囲</h3>
+<p>キッティング直後の端末をどのリングに載せるかは、Autopilot の ESP（品質更新のインストール）と Windows Update クライアントポリシー（旧 Windows Update for Business）の組み合わせで決まる（<code>S-47</code>）。</p>
+<table class="tbl">
+<thead><tr><th style="width:290px">設定</th><th>範囲・既定</th></tr></thead>
+<tbody>
+<tr><td>機能更新の延期（<code>DeferFeatureUpdatesPeriodinDays</code>）</td><td><strong>0〜365 日</strong></td></tr>
+<tr><td>品質更新の延期（<code>DeferQualityUpdatesPeriodinDays</code>）</td><td><strong>0〜35 日</strong></td></tr>
+<tr><td>機能更新の一時停止</td><td><strong>開始日から最大 35 日</strong>。35 日経過で自動的に期限切れとなり、Windows Update をスキャンする。開始日を後にずらすことで合計 35 日まで延長できる</td></tr>
+<tr><td>品質更新の一時停止</td><td><strong>開始日から最大 35 日</strong>（同上）</td></tr>
+<tr><td>一時停止状態の確認</td><td><code>HKLM\SOFTWARE\Microsoft\WindowsUpdate\UpdatePolicy\Settings</code> の <code>PausedFeatureStatus</code>／<code>PausedQualityStatus</code>（0＝停止なし、1＝停止中、2＝自動再開済み）。<strong>gpedit.msc は期限切れを反映しない</strong></td></tr>
+<tr><td>ドライバーの除外</td><td><code>ExcludeWUDriversInQualityUpdate</code>＝1 で Windows Update のドライバーを除外。<strong>OS 同梱のドライバー更新と機能更新時の動的ドライバーには適用されない</strong></td></tr>
+<tr><td>任意更新（<code>AllowOptionalContent</code>）</td><td>1＝CFR を含む任意更新を自動受信、2＝任意更新を自動受信（CFR は除く）、3＝利用者が選択、<strong>未構成（既定）＝任意更新はインストールされない</strong></td></tr>
+<tr><td>一時的な企業向け機能制御（<code>AllowTemporaryEnterpriseFeatureControl</code>）</td><td>1＝最新累積更新のすべての機能を有効化、<strong>それ以外または未設定＝既定で無効の機能はオフのまま</strong>。Windows 11 22H2 ＋ KB5022845 以降</td></tr>
+<tr><td>ブランチ準備レベル（<code>BranchReadinessLevel</code>）</td><td>2／4／8＝Windows Insider の各リング、32＝一般提供チャネル（MDM のみ記載）</td></tr>
+</tbody>
+</table>
+<p>ESP の「Windows 品質更新をインストールする」を有効にする場合、<strong>更新リングの延期・一時停止設定は尊重され、リング設定が同期されるまで ESP は終了しない</strong>。Autopilot 未登録の端末では<strong>更新リングポリシーと ESP プロファイルの両方を「すべてのデバイス」に割り当てる必要がある</strong>。Windows Autopatch を使う場合、Autopatch グループは「すべてのデバイス」への割り当てをサポートしないため、(1) 「Windows 更新」画面の更新リングポリシーを「すべてのデバイス」に割り当てる、(2) Autopilot 登録済みデバイスのグループを Autopatch グループで使う、のいずれかを採る（<code>S-38</code>）。</p>
+<p>また ESP の品質更新インストールは<strong>「2026-01 B」品質更新で OS 側の強制が入る</strong>とされ、OS 側の制御は「2025-06 D」更新（25H2 は自動的に含む、24H2 は KB5060829、23H2／22H2 は KB5060826）に含まれる。それ以外の Windows 11 バージョンでは、ESP 表示前に自動インストールされる「2025-11 D」ゼロデイパッケージ（ZDP）に機能が含まれる（<code>S-38</code>）。</p>
+
+<h3>23.3 25H2 の提供方式（有効化パッケージ）</h3>
+<p>Windows 11 バージョン 25H2 は 24H2 と共通のサービシング基盤を持ち、<strong>24H2 からの更新は有効化パッケージ（enablement package）で行われる</strong>。24H2 端末には既に大半のファイルが存在し、多くの新機能は「一時的な企業向け機能制御」により休止状態で入っている。有効化パッケージはこれらを一括で有効化する小さく高速なスイッチである（<code>S-50</code>）。一方、<strong>24H2 は「完全な OS の入れ替え」であり有効化パッケージでは提供されない</strong>。24H2 へ上げるには 23H2 または 22H2 に 2024 年 5 月の非セキュリティプレビュー更新以降が適用されている必要がある（<code>S-49</code>）。</p>
+<p>サービシング期間は<strong>Windows 11 Pro が公開日から 24 か月、Windows 11 Enterprise が 36 か月</strong>である（<code>S-49</code>／<code>S-50</code>）。25H2 の WSUS／ConfigMgr 経由での提供は <strong>2025-10-14</strong> 開始とされている（<code>S-50</code>）。</p>
+
+<h3>23.4 LTSC の扱い</h3>
+<p>LTSC は機能更新を遅らせ月次品質更新のみを受ける運用モデルで、Microsoft Edge やインボックスアプリのように機能更新で更新される要素は含まれない。<strong>Windows 11 Enterprise LTSC 2024 は Windows 11 バージョン 24H2 相当で、提供開始日は 2024-10-01</strong>である（<code>S-51</code>）。</p>
+<div class="warn">
+<p><strong>LTSC は組織の大半の PC に展開することを意図していない。</strong>「単一の重要なタスクを行い、他の端末ほど頻繁に機能更新を必要とせず、外部アプリやツールへの依存が大きくない特定用途のデバイスと環境のための展開オプション」と明記されている。機能セットがリリースのライフタイム中変わらないため、<strong>時間の経過とともに外部ツールがレガシーサポートを提供しなくなる可能性がある</strong>（<code>S-51</code>）。キッティング設計では、LTSC は生産ライン端末・計測機器・サイネージなどに限定する。</p>
+</div>
+
+<h3>23.5 Windows 10 のサポート終了と ESU</h3>
+<p><strong>Windows 10 のサポートは 2025-10-14 に終了した</strong>。以降 Microsoft は、当該日にサポート終了となった Windows 10 バージョンに対して技術サポート・機能更新・品質更新（セキュリティと信頼性の修正を含む）を提供しない（<code>S-48</code>）。</p>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:230px">項目</th><th>仕様</th></tr></thead>
+<tbody>
+<tr><td>ESU の対象</td><td><strong>Windows 10 バージョン 22H2 を実行している端末</strong></td></tr>
+<tr><td>商用価格</td><td><strong>1 年目は 1 デバイスあたり 61 USD</strong>（ボリュームライセンス経由）。<strong>価格は毎年 2 倍になり、最大 3 年間</strong></td></tr>
+<tr><td>期間</td><td>商用・教育組織の登録 PC は<strong>サポート終了後最大 3 年間</strong>セキュリティ更新を受けられる</td></tr>
+<tr><td>購入単位</td><td><strong>年単位</strong>。6 か月などの部分期間は購入できない。<strong>1 年目は 2025 年 11 月開始。2 年目から購入する場合は 1 年目分も支払う必要がある（累積的）</strong></td></tr>
+<tr><td>最小購入数</td><td><strong>1 ライセンス</strong></td></tr>
+<tr><td>MAK の利用開始</td><td>ボリュームライセンスで購入できるが、<strong>Microsoft 365 管理センターに表示される ESU の複数アクティベーションキー（MAK）は Windows 10 のサポート終了日まで使用できない</strong></td></tr>
+<tr><td>追加費用なしで ESU が付く環境</td><td>Windows 365、Azure Virtual Desktop、Azure 仮想マシン、Azure Dedicated Host、Azure VMware Solution、Nutanix Cloud Clusters on Azure、Azure Local、Azure Stack Hub、Azure Stack Edge の Windows 10 VM。また<strong>Windows 365 Cloud PC に接続する Windows 10 エンドポイントは、有効な Windows 365 サブスクリプションがあれば最大 3 年間 ESU の対象</strong></td></tr>
+<tr><td>ESU に含まれないも</td><td>新機能、顧客要求による非セキュリティ更新、設計変更要求、<strong>一般的な技術サポート</strong>（ESU 自体のライセンス認証・インストール・回帰のみ対象で、それにも有効なサポート契約が必要）</td></tr>
+<tr><td>Intune 側の扱い</td><td>Windows 10 は Intune で<strong>「許可された」バージョン</strong>。登録もできるが<strong>機能は保証されず、挙動が異なる場合がある</strong>（<code>S-19</code>／<code>S-40</code>）</td></tr>
+<tr><td>Windows LAPS</td><td><strong>ESU などで更新を受け続ける Windows 10 端末でのみ引き続き利用可能</strong>。新規展開は Windows 11 またはサポート対象の Windows Server を使う（<code>S-43</code>）</td></tr>
+</tbody>
+</table>
+</div>
+
+<p class="tag">対応パラメータ区分：UPD / SEC</p>
+
+<h2 id="c24">第24章　時間軸で管理すべき確定事項（2025〜2028）</h2>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th style="width:120px">時期</th><th style="width:270px">事項</th><th>キッティングへの影響</th><th style="width:66px">出典</th></tr></thead>
+<tbody>
+<tr><td>2024-10-01</td><td>Windows 11 Enterprise LTSC 2024 提供開始（24H2 相当）</td><td>特定用途端末の受け皿。全社展開には使わない</td><td class="src">S-51</td></tr>
+<tr><td>2024-12</td><td>ConfigMgr における MDT 統合の非推奨を公表</td><td>MDT 統合の棚卸しを開始する契機</td><td class="src">S-22</td></tr>
+<tr><td>2025-10-10 以降<br>の最初のリリース</td><td>ConfigMgr の MDT 統合サポート終了</td><td>MDT タスクシーケンスステップ→MDT 統合の順で削除する</td><td class="src">S-22</td></tr>
+<tr><td><strong>2025-10-14</strong></td><td><strong>Windows 10 サポート終了</strong></td><td>Windows 11 への移行完了、または ESU 購入。ESU は 22H2 のみ対象</td><td class="src">S-48</td></tr>
+<tr><td>2025-10-14</td><td>Windows 11 25H2 の WSUS／ConfigMgr 経由提供開始</td><td>OSD の OS アップグレードパッケージを 25H2 へ切り替える判断時期</td><td class="src">S-50</td></tr>
+<tr><td>2025-11</td><td>Windows 10 ESU 1 年目開始（61 USD／台）</td><td>2 年目以降は価格が倍。移行完了時期の逆算が必要</td><td class="src">S-48</td></tr>
+<tr><td>2025-11</td><td>ADK 10.1.28000.1 公開（26H1 Arm64 向け）</td><td><strong>ConfigMgr 2503／2509／2603 では非サポート</strong>。混在させない</td><td class="src">S-06／S-23</td></tr>
+<tr><td><strong>2026-01-06</strong></td><td><strong>MDT の即時提供終了が公表</strong></td><td>移行先は Autopilot または ConfigMgr OSD の二択。直接の移行パスなし</td><td class="src">S-21</td></tr>
+<tr><td>2026-01</td><td>ESP の「Windows 品質更新をインストールする」の OS 側強制が「2026-01 B」品質更新に含まれる</td><td>OOBE 中の更新適用の挙動が変わる。プロビジョニング時間 20〜40 分増を織り込む</td><td class="src">S-38</td></tr>
+<tr><td>2026 年中</td><td>ADK の CVE-2026-25166（WSIM の脆弱性）対応パッチ適用が必須化</td><td>KB5079391／KB5079489 以降のパッチを適用した ADK を使う</td><td class="src">S-06</td></tr>
+<tr><td>2026-06</td><td>ConfigMgr の Microsoft Connected Cache 統合の非推奨を公表（終了日 TBD）</td><td>スタンドアロン版 MCC への移行を検討</td><td class="src">S-22</td></tr>
+<tr><td>2026-07</td><td>Enterprise State Roaming の管理が Windows 設定のバックアップと復元へ移管</td><td>ユーザー設定移行の設計を Windows Backup for Organizations 前提に更新</td><td class="src">S-45</td></tr>
+<tr><td>2026-10-14 頃<br>（予定）</td><td>Windows 11 24H2 Pro のサービシング終了（公開日から 24 か月）</td><td>Pro 端末は 25H2 以降へ。Enterprise は 36 か月</td><td class="src">S-49</td></tr>
+<tr><td>Windows 11 26H2 以降</td><td><strong>Windows バックアップが対象デバイスで既定有効化</strong></td><td>既存の管理者設定は尊重されるが、<strong>方針未定のテナントは既定有効になる</strong>。復元ポリシーは引き続き明示構成が必要</td><td class="src">S-45</td></tr>
+<tr><td>将来（日付未定）</td><td>WSUS の開発終了（Windows Server 2025 で表明）、WMIC／VBScript／PowerShell 2.0 の削除</td><td>OSD のスクリプト資産を PowerShell へ移行。WSUS 依存の更新配信を再設計</td><td class="src">S-25／S-50</td></tr>
+<tr><td>将来（日付未定）</td><td>Sysprep の UI 削除、WDS boot.wim 展開のさらなる制限</td><td>Sysprep はコマンドライン運用へ統一。WDS は「カスタム boot.wim への PXE ブート」に限定して使う</td><td class="src">S-10／S-25</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="c25">第25章　制約事項・未確認事項</h2>
+
+<h3>25.1 本書の制約</h3>
+<ul>
+  <li>本書は Microsoft Learn の記載のみを根拠とし、参照日は 2026-09-19 である。Autopilot・Intune のようなクラウドサービスの仕様は予告なく変わるため、設計適用前に別冊の URL で最新の記載を確認すること。</li>
+  <li>OEM 各社（HP／Dell／Lenovo／富士通／NEC／Panasonic など）の工場出荷カスタマイズサービス、Microsoft パートナーセンターを経由した OEM 登録の手続き詳細、CSP パートナー経由の登録は対象外とした。</li>
+  <li>価格は Windows 10 ESU の商用価格（61 USD／台・1 年目）のみを収録した。Windows／Microsoft 365／Intune の各ライセンス価格は対象外である。</li>
+  <li>日本語環境固有の設定（IME、既定フォント、ロケール、タイムゾーン、日本語版 Windows の既定入力プロファイル）は、言語パックの追加順序という一般的な観点でのみ扱った。個別の既定値は Microsoft Learn の「Default input profiles (input locales)」「Keyboard identifiers and input method editors」「Default time zones」を参照する必要がある。</li>
+</ul>
+
+<h3>25.2 未確認事項</h3>
+<table class="tbl">
+<thead><tr><th style="width:330px">項目</th><th>状況</th></tr></thead>
+<tbody>
+<tr><td>Windows 11 バージョン 24H2 の POPCNT／SSE4.2 命令セット必須化</td><td><span class="tag dt">未確認</span> Microsoft Learn 上で原文を確認できなかった。旧世代 CPU を含む在庫端末を 24H2／25H2 へ上げる計画がある場合は実機検証を推奨</td></tr>
+<tr><td>PPKG による Intune 自動登録のサポート可否</td><td><span class="tag dt">未確認</span> 構成ドキュメント（<code>S-18</code>）は「サポートされない」、Intune ドキュメント（<code>S-19</code>）は正式手順を提供しており、両者の関係が整理できなかった</td></tr>
+<tr><td>WinPE の連続使用時間 240 時間の構成可否</td><td>「構成変更できない」と明記されているため<span class="tag dt">変更不可</span>。240 時間を超える運用は想定されていない</td></tr>
+<tr><td>Autopilot デバイス登録数のテナント上限</td><td><span class="tag dt">未確認</span> ポータルからの CSV 手動登録が 1 回 500 台であることは確認できたが、テナント全体の登録数上限の記載は確認できなかった</td></tr>
+<tr><td>Autopilot device preparation ポリシーの作成可能数</td><td><span class="tag dt">未確認</span> 従来型 Autopilot プロファイルの 350、ESP プロファイルの 51 は確認できたが、device preparation ポリシーの上限は確認できなかった</td></tr>
+<tr><td>Windows Backup for Organizations のバックアップ保持期間・容量上限</td><td><span class="tag dt">未確認</span> バックアップ周期（8 日）とデータの削除手段は確認できたが、保持期間・容量上限の記載は確認できなかった</td></tr>
+<tr><td>MDT ダウンロードの提供停止時期</td><td><span class="tag dt">未確認</span> 「削除または非推奨化される可能性がある」という表現にとどまる</td></tr>
+<tr><td>WDS boot.wim 展開の完全削除時期</td><td><span class="tag dt">未確認</span> Windows 11 のワークフローがブロックされることは確定しているが、機能自体の削除時期は示されていない</td></tr>
+<tr><td>Windows 11 各バージョンの正確なサービシング終了日</td><td>本書では「Pro 24 か月／Enterprise 36 か月」という規則のみを採用した。個別の日付は Microsoft Lifecycle で確認する</td></tr>
+<tr><td>Windows 11 26H1／26H2 の詳細仕様</td><td><span class="tag dt">未確認</span> 26H1 向け ADK（10.1.28000.1、Arm64）と 26H2 でのバックアップ既定有効化のみ確認できた</td></tr>
+</tbody>
+</table>
+
+<footer>
+<p>Windows OS 端末キッティング方式 技術仕様書（WKT-SPEC-2026-01 v1.0）／作成日 2026-09-19。<br>
+記載内容はすべて Microsoft 公式ドキュメント（参照日 2026-09-19）に基づく。数値・仕様は変更される可能性があるため、適用前に別冊 出典一覧表の URL で最新の記載を確認すること。公式の記載を確認できなかった値は <span class="tag dt">未確認</span> として明示している。</p>
+</footer>
+
+</div>
+</body>
+</html>
